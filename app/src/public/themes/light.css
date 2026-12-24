@@ -2,20 +2,20 @@
   /* Main fonts and colors */
   --main-background-color: rgba(255, 255, 255, 1);
   --main-font: system, sans-serif;
-  --main-font-color: #000000;
+  --main-font-color: #111827;
   --accent-color: #7b33ff;
 
   /* border styles */
   --main-border: 0.5px solid #eee;
-  --border-color: #eee;
+  --border-color: #d1d5db;
 
   /* Secondary fonts and colors */
-  --secondary-font-color: #999;
+  --secondary-font-color: #5f6b7a;
 
   /* results list */
   --result-background: transparent;
   --result-title-color: var(--main-font-color);
-  --result-subtitle-color: #cccccc;
+  --result-subtitle-color: #5f6b7a;
 
   /* selected result */
   --selected-result-title-color: white;

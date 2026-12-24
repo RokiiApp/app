@@ -7,7 +7,7 @@ fn data_uri(bytes: &[u8], mime_type: &str) -> String {
 #[cfg(target_os = "windows")]
 #[tauri::command(async)]
 pub async fn get_file_icon(file_path: String) -> String {
-    match systemicons::get_icon(&file_path, 64) {
+    match systemicons::get_icon(&file_path, 256) {
         Ok(bytes) => data_uri(&bytes, "image/png"),
         Err(_) => String::new(),
     }
@@ -62,18 +62,17 @@ pub async fn get_file_icon(file_path: String) -> String {
 
         for root in roots {
             let stem = icon.trim_end_matches(".png").trim_end_matches(".svg");
-            for extension in ["png", "svg"] {
-                let candidates = [
-                    root.join(format!("{stem}.{extension}")),
-                    root.join("hicolor").join("256x256").join("apps").join(format!("{stem}.{extension}")),
-                    root.join("hicolor").join("128x128").join("apps").join(format!("{stem}.{extension}")),
-                    root.join("hicolor").join("64x64").join("apps").join(format!("{stem}.{extension}")),
-                    root.join("hicolor").join("48x48").join("apps").join(format!("{stem}.{extension}")),
-                    root.join("hicolor").join("scalable").join("apps").join(format!("{stem}.{extension}")),
-                ];
-                if let Some(path) = candidates.into_iter().find(|path| path.is_file()) {
-                    return Some(path);
-                }
+            let candidates = [
+                root.join("hicolor").join("scalable").join("apps").join(format!("{stem}.svg")),
+                root.join("hicolor").join("512x512").join("apps").join(format!("{stem}.png")),
+                root.join("hicolor").join("256x256").join("apps").join(format!("{stem}.png")),
+                root.join("hicolor").join("128x128").join("apps").join(format!("{stem}.png")),
+                root.join("hicolor").join("64x64").join("apps").join(format!("{stem}.png")),
+                root.join(format!("{stem}.svg")),
+                root.join(format!("{stem}.png")),
+            ];
+            if let Some(path) = candidates.into_iter().find(|path| path.is_file()) {
+                return Some(path);
             }
         }
         None

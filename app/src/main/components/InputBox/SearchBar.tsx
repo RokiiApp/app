@@ -25,12 +25,23 @@ const SearchBar = () => {
 
   return (
     <input
+      id="main-input"
       spellCheck={false}
       autoFocus
       placeholder='Search in Rokii...'
       ref={mainInput}
       value={term}
-      className="absolute z-50 w-full h-full bg-transparent border-none outline-none text-input placeholder:text-input-autocomplete"
+      className="relative z-20 block h-10 w-full px-0 bg-transparent border-0 outline-none"
+      style={{
+        color: 'var(--foreground-color)',
+        caretColor: 'var(--foreground-color)',
+        fontSize: '20px',
+        lineHeight: '40px',
+        height: '40px',
+        padding: 0,
+        appearance: 'none',
+        WebkitTextFillColor: 'var(--foreground-color)'
+      }}
       onChange={(e) => updateTerm(e.target.value)}
     />
   )

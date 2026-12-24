@@ -8,8 +8,9 @@ const StringInput: InputComponent<string> = ({ setting, onChange }) => {
             <input
                 id={id} type="text" value={value} onChange={(e) => onChange(e.target.value)}
                 className={`
-                    w-full text-base leading-8 px-2
-                    rounded border border-[var(--border-color)]
+                    w-full h-10 text-base px-3 text-[var(--foreground-color)]
+                    bg-[var(--control-background)] rounded-md border border-[var(--control-border)]
+                    outline-none focus:ring-2 focus:ring-[var(--ring)]
                 `}
             />
         </TitleLayout>

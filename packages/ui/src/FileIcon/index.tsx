@@ -17,7 +17,7 @@ const FileIconComponent = ({ className, path }: { className?: string, path: stri
     return null
   }
 
-  return <img src={icon} alt="" className={className} />
+  return <img src={icon} alt="" decoding="async" loading="eager" className={`${className} select-none`} />
 }
 
 export const FileIcon = memo(FileIconComponent)

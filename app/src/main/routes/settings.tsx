@@ -46,12 +46,19 @@ type SettingsContainerProps = {
 }
 
 const SettingsContainer = ({ sections, setSection, selectedSection }: SettingsContainerProps) => {
-    return <div className='h-full grid grid-cols-4 gap-2'>
-        <nav className="col-span-1">
+    return <div className='h-full grid grid-cols-[180px_minmax(0,1fr)] gap-3'>
+        <nav className="min-w-0">
             <ul className="list-none flex flex-col gap-2">
                 {sections.map((item) => (
-                    <li key={item} className="w-full px-2 py-1 bg-accent-background rounded-md hover:bg-slate-400">
-                        <button className="w-full text-left text-white" onClick={() => setSection(item)}>
+                    <li key={item}>
+                        <button
+                            className={`w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${
+                                selectedSection === item
+                                    ? 'bg-accent-background text-accent-text'
+                                    : 'text-[var(--foreground-color)] hover:bg-[var(--surface-hover)]'
+                            }`}
+                            onClick={() => setSection(item)}
+                        >
                             {item}
                         </button>
                     </li>
@@ -59,7 +66,7 @@ const SettingsContainer = ({ sections, setSection, selectedSection }: SettingsCo
             </ul>
         </nav>
 
-        <section className='overflow-auto h-full text-wrap col-span-3 border-l border-black'>
+        <section className='overflow-auto h-full min-w-0 border-l border-[var(--control-border)] pl-3'>
             {
                 selectedSection === GeneralSectionName
                     ? <GeneralSettings />

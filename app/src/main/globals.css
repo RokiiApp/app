@@ -14,22 +14,34 @@
         @apply bg-transparent;
         @apply overflow-hidden select-none;
         @apply h-screen;
-        font-family: system, sans-serif;
+        color: var(--foreground-color);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color-scheme: light;
     }
 
     #root {
         @apply bg-background h-full;
+        border-radius: 12px;
+        overflow: hidden;
     }
 }
 
 @layer base {
     :root {
+        --foreground-color: #111827;
+        --surface: #ffffff;
+        --surface-muted: #f3f4f6;
+        --surface-hover: #e5e7eb;
+        --control-background: #ffffff;
+        --control-border: #d1d5db;
+        --text-muted: #5f6b7a;
+
         --input: #000000;
         --input-autocomplete: #2f2f2f;
 
         --result-title: #000000;
         --result-title-selected: white;
-        --result-subtitle: #2a2a2a;
+        --result-subtitle: #5f6b7a;
         --result-subtitle-selected: #cccccc;
         --result-background: white;
         --result-background-selected: rgba(18, 110, 219, 1);
@@ -65,9 +77,33 @@
         --ring: 222.2 84% 4.9%;
 
         --radius: 0.5rem;
+
+        --main-background-color: var(--background);
+        --main-font-color: var(--foreground-color);
+        --secondary-font-color: var(--text-muted);
+        --border-color: var(--control-border);
+        --main-border: 1px solid var(--control-border);
+        --result-title-color: var(--result-title);
+        --result-subtitle-color: var(--result-subtitle);
+        --selected-result-title-color: var(--result-title-selected);
+        --selected-result-subtitle-color: var(--result-subtitle-selected);
+        --selected-result-background: var(--result-background-selected);
+        --preview-input-background: var(--control-background);
+        --preview-input-color: var(--foreground-color);
+        --preview-input-border: 1px solid var(--control-border);
+        --preview-filter: none;
     }
 
     .dark {
+        color-scheme: dark;
+        --foreground-color: #f8fafc;
+        --surface: rgba(21, 22, 23, 0.999);
+        --surface-muted: #24262a;
+        --surface-hover: #34363b;
+        --control-background: #24262a;
+        --control-border: #41444a;
+        --text-muted: #b2b7c2;
+
         --input: white;
         --input-autocomplete: #818181;
 
@@ -108,5 +144,20 @@
 
         --border: 217.2 32.6% 17.5%;
         --ring: 212.7 26.8% 83.9%;
+
+        --main-background-color: var(--background);
+        --main-font-color: var(--foreground-color);
+        --secondary-font-color: var(--text-muted);
+        --border-color: var(--control-border);
+        --main-border: 1px solid var(--control-border);
+        --result-title-color: var(--result-title);
+        --result-subtitle-color: var(--result-subtitle);
+        --selected-result-title-color: var(--result-title-selected);
+        --selected-result-subtitle-color: var(--result-subtitle-selected);
+        --selected-result-background: var(--result-background-selected);
+        --preview-input-background: var(--control-background);
+        --preview-input-color: var(--foreground-color);
+        --preview-input-border: 1px solid var(--control-border);
+        --preview-filter: none;
     }
 }

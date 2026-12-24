@@ -60,7 +60,7 @@
         "width": 650,
         "height": 515,
         "decorations": false,
-        "transparent": false,
+        "transparent": true,
         "center": true,
         "skipTaskbar": false,
         "alwaysOnTop": true

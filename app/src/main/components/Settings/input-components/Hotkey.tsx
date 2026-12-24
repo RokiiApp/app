@@ -24,11 +24,12 @@ const Hotkey: InputComponent<string> = ({ setting, onChange }) => {
         type="text"
         readOnly id={id} value={value} onKeyDown={onKeyDown}
         className={`
-          w-full text-base leading-8 px-2
-          rounded border border-[var(--border-color)]
+          w-full h-10 text-base px-3 text-[var(--foreground-color)]
+          bg-[var(--control-background)] rounded-md border border-[var(--control-border)]
+          outline-none focus:ring-2 focus:ring-[var(--ring)]
         `}
       />
-      <p className="mt-1 text-xs text-[var(--text-secondary)]" role="status">
+      <p className="mt-1 text-xs text-[var(--text-muted)]" role="status">
         {status.message}
       </p>
     </TitleLayout>

@@ -4,12 +4,8 @@ type ThemeMode = 'light' | 'dark'
  *
  */
 export const changeTheme = (theme: ThemeMode) => {
-  if (theme === "light") {
-    document.body.classList.remove("dark")
-    return
-  }
-  if (theme === "dark") {
-    document.body.classList.add("dark")
-    return
-  }
+  const isDark = theme === "dark"
+  document.documentElement.classList.toggle("dark", isDark)
+  document.body.classList.toggle("dark", isDark)
+  document.documentElement.style.colorScheme = isDark ? "dark" : "light"
 }

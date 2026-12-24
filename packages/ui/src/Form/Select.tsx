@@ -37,12 +37,13 @@ export const Select = ({ label, value, onChange, description, options, multi, cl
         control: (provided) => ({
           ...provided,
           backgroundColor: 'var(--preview-input-background)',
-          color: 'var(--main-font-color)'
+          color: 'var(--main-font-color)',
+          borderColor: 'var(--border-color)'
         }),
         option: (provided, state) => ({
           ...provided,
           backgroundColor: state.isFocused ? 'var(--selected-result-background)' : 'var(--preview-input-background)',
-          color: 'var(--preview-input-color)'
+          color: state.isFocused ? 'var(--selected-result-title-color)' : 'var(--preview-input-color)'
         })
       }}
         className=''

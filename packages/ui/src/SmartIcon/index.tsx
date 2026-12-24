@@ -29,7 +29,7 @@ const SmartIconComponent = ({ className, path }: { className?: string, path: str
 
   return (
     isImage(path)
-      ? <img src={path} alt={path} className={className} />
+      ? <img src={path} alt="" decoding="async" loading="eager" className={`${className} select-none`} />
       : <FileIcon path={path} className={className} />
   )
 }

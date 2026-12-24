@@ -13,7 +13,7 @@ const InputBox = () => {
     <div className='flex items-center gap-2 h-full'>
       {!isRoot && <BackButton backLocation='/' />}
 
-      <div className="z-[2] relative w-full h-full text-xl">
+      <div className="relative z-[2] flex h-10 min-w-0 flex-1 items-center">
         <Autocomplete />
         <SearchBar />
       </div>

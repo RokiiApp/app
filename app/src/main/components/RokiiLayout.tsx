@@ -4,12 +4,12 @@ type RokiiLayoutProps = {
 }
 
 export const RokiiLayout = ({ TopBar, ContentContainer }: RokiiLayoutProps) => {
-    return <div className='py-0 h-full grid grid-rows-12' data-tauri-drag-region>
-        <section className='px-2 row-span-1 overflow-hidden border-b' data-tauri-drag-region>
+    return <div className='h-full flex flex-col bg-background text-[var(--foreground-color)]' data-tauri-drag-region>
+        <section className='h-14 shrink-0 px-3 flex items-center overflow-hidden border-b border-[var(--control-border)]' data-tauri-drag-region>
             {TopBar}
         </section>
 
-        <div className='p-2 rounded row-span-11 overflow-hidden' data-tauri-drag-region>
+        <div className='min-h-0 flex-1 p-2 overflow-hidden' data-tauri-drag-region>
             {ContentContainer}
         </div>
     </div>
