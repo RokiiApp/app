@@ -7,7 +7,7 @@
     "main"
   ],
   "platforms": [
-    "windows"
+    "windows", "linux"
   ],
   "permissions": [
     {
@@ -25,6 +25,8 @@
     "core:app:allow-app-show",
     "core:app:default",
     "core:window:allow-hide",
+    "core:window:allow-show",
+    "core:window:allow-unminimize",
     "core:window:allow-set-focus",
     "core:menu:allow-get",
     "global-shortcut:allow-register",

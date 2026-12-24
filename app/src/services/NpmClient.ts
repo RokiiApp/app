@@ -28,18 +28,23 @@ export class NpmClient {
   ) {
     console.log(`Extract ${tarURL} to ${destination}`)
 
-    middleware?.()
+    await middleware?.()
 
     const untarredFiles = await TarDownloader.download(tarURL)
 
     const renamedFiles = untarredFiles.map((file) => ({ ...file, name: file.name.replace(/^package\//, '') }))
 
-    await FileSystem.mkdir(`${destination}\\dist`, { recursive: true })
+    await FileSystem.mkdir(await join(destination, 'dist'), { recursive: true })
 
     for (const file of renamedFiles) {
       try {
-        FileSystem.writeBinaryFile(await join(destination, file.name), new Uint8Array(file.buffer))
-      } catch { }
+        const destinationPath = await join(destination, ...file.name.split('/').filter(Boolean))
+        const parentPath = destinationPath.split(/[\\/]/).slice(0, -1).join(destinationPath.includes('\\') ? '\\' : '/')
+        await FileSystem.mkdir(parentPath, { recursive: true })
+        await FileSystem.writeBinaryFile(destinationPath, new Uint8Array(file.buffer))
+      } catch (err) {
+        console.log(`Failed to extract ${file.name}`, err)
+      }
     }
   }
 

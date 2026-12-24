@@ -8,7 +8,21 @@ export class RokiiTray {
     ) { }
 
     static async create(menu?: Menu) {
-        const tray = await TrayIcon.new({ menu, icon: "./icons/icon.png", id: "rokii" })
+        const existingTray = await TrayIcon.getById("rokii")
+
+        if (existingTray) {
+            if (menu) {
+                await existingTray.setMenu(menu)
+            }
+
+            return new RokiiTray(existingTray)
+        }
+
+        const tray = await TrayIcon.new({
+            menu,
+            icon: "./icons/icon.png",
+            id: "rokii"
+        })
 
         return new RokiiTray(tray)
     }

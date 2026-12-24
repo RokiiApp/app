@@ -14,7 +14,8 @@
     },
     "active": true,
     "targets": [
-      "nsis"
+      "deb",
+      "appimage"
     ],
     "createUpdaterArtifacts": true,
     "publisher": "dubis.dev",
@@ -24,7 +25,18 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "resources/rokii.desktop"
+      },
+      "rpm": {
+        "desktopTemplate": "resources/rokii.desktop"
+      },
+      "pacman": {
+        "desktopTemplate": "resources/rokii.desktop"
+      }
+    }
   },
   "productName": "Rokii",
   "version": "../package.json",
@@ -40,15 +52,17 @@
   "app": {
     "windows": [
       {
+        "label": "main",
+        "visible": true,
         "fullscreen": false,
         "resizable": false,
         "title": "Rokii",
         "width": 650,
         "height": 515,
         "decorations": false,
-        "transparent": true,
+        "transparent": false,
         "center": true,
-        "skipTaskbar": true,
+        "skipTaskbar": false,
         "alwaysOnTop": true
       }
     ],
@@ -56,7 +70,7 @@
     "security": {
       "assetProtocol": {
         "scope": [
-          "**"
+          "$APPDATA/**"
         ],
         "enable": true
       },

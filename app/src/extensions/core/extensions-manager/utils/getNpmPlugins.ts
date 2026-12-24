@@ -6,7 +6,8 @@ const sortByPopularity = (a: Extension, b: Extension) => b.score.detail.populari
 /**
  * API endpoint to search all Rokii extensions
 */
-const EXTENSIONS_API_URL = 'https://registry.npmjs.com/-/v1/search?from=0&size=500&text=scope:rokii-plugins'
+const EXTENSIONS_SCOPE = '@rokii-plugins'
+const EXTENSIONS_API_URL = `https://registry.npmjs.org/-/v1/search?from=0&size=500&text=${encodeURIComponent(EXTENSIONS_SCOPE)}`
 
 /**
  * Get all available plugins for Rokii
@@ -17,8 +18,11 @@ export const getNPMPlugins = async () => {
   try {
     const res: NPMResponse = await fetch(EXTENSIONS_API_URL).then((res) => res.json())
     const { objects: extensions } = res
+    const scopedExtensions = extensions.filter(({ package: pkg }) =>
+      pkg.name.startsWith(`${EXTENSIONS_SCOPE}/`)
+    )
 
-    const sortedExtensions = extensions.toSorted(sortByPopularity)
+    const sortedExtensions = scopedExtensions.toSorted(sortByPopularity)
 
     return sortedExtensions.map((p) => ({
       name: p.package.name,

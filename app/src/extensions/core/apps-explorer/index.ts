@@ -34,7 +34,7 @@ const run: ExtensionModule['run'] = async ({ term, update, display, actions }) =
     const title = name
     const run = () => { invoke('open_app_by_id', { appId: app.id }) }
 
-    return new ScriptItem({ title, run })
+    return new ScriptItem({ title, icon: app.icon, run })
   })
 
   display(results)

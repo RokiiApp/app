@@ -11,9 +11,12 @@ export const useGlobalSettings = () => {
     const { developerMode, hotkey, openAtLogin, theme } = settings
 
     useEffect(() => {
-        WindowManager.removeAllShortcuts().then(
-            () => WindowManager.setToggleShortcut(hotkey.value)
-        )
+        const updateShortcut = async () => {
+            await WindowManager.removeAllShortcuts()
+            await WindowManager.setToggleShortcut(hotkey.value)
+        }
+
+        void updateShortcut()
     }, [hotkey])
 
     useEffect(() => {

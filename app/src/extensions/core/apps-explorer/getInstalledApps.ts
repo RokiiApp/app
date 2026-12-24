@@ -14,8 +14,16 @@ export const getInstalledApps = async () => {
   for (let i = 0; i < lines.length; i += 2) {
     const name = lines[i] as string
     const id = lines[i + 1] as string
+    if (!name || !id) continue
 
-    apps[name] = { name, id }
+    let icon: string | undefined
+    try {
+      icon = await invoke<string>('get_file_icon', { filePath: id }) || undefined
+    } catch {
+      icon = undefined
+    }
+
+    apps[name] = { name, id, icon }
   }
 
   return apps;

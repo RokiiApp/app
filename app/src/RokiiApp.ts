@@ -13,9 +13,6 @@ class RokiiApp {
     private isRunning: boolean = false;
     
     private constructor() {
-        console.log("[RokiiApp] - App started");
-        this.initializeServices()
-        this.renderApp()
     }
 
     public static getInstance(): RokiiApp {
@@ -46,7 +43,7 @@ class RokiiApp {
     }
 
     private async renderApp() {
-        import("@/main");
+        await import("@/main")
     }
 }
 

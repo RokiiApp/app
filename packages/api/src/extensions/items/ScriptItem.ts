@@ -1,7 +1,8 @@
+import type { SyntheticEvent } from "react"
 import { ItemTypes } from "."
 import { Item, type ItemParams } from "./Item"
 
-export type ScriptRunner = (e: Event | React.SyntheticEvent) => void | Promise<void>
+export type ScriptRunner = (e: Event | SyntheticEvent) => void | Promise<void>
 
 export class ScriptItem extends Item {
     run: ScriptRunner

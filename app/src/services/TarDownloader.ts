@@ -14,7 +14,9 @@ const TarDownloader = {
     },
 
     typedArrayToBuffer(array: Uint8Array): ArrayBuffer {
-        return array.buffer.slice(array.byteOffset, array.byteLength + array.byteOffset)
+        const buffer = new ArrayBuffer(array.byteLength)
+        new Uint8Array(buffer).set(array)
+        return buffer
     }
 }
 
