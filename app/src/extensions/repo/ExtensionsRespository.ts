@@ -7,6 +7,7 @@ import { ExtensionsRepoEventTypes, ExtensionLoadedEvent, ExtensionRemovedEvent }
 import { Extension } from '../Extension'
 import { getCoreExtensions, getExternalExtensions } from '@/utils/extensions'
 import { ExtensionModuleImporter } from '@/services/ExtensionModuleImporter'
+import { useExtensionSettings } from '@/stores/ExtensionSettingsStore'
 
 export interface RepositoryEvents {
   [ExtensionsRepoEventTypes.LOADED]: ExtensionLoadedEvent
@@ -77,19 +78,15 @@ class ExtensionsRepository extends TypedEventTarget<RepositoryEvents> implements
   }
 
   private async initializePlugins() {
-    // Load the core plugins (the ones that come with rokii)
-    getCoreExtensions().then((coreExtensions) => {
-      for (const extension of coreExtensions) {
-        this.add(extension)
-      }
-    })
+    const [coreExtensions, externalExtensions] = await Promise.all([
+      getCoreExtensions(),
+      getExternalExtensions()
+    ])
 
-    // Load the external plugins (the ones that are installed by the user)
-    getExternalExtensions().then((externalExtensions) => {
-      for (const extension of externalExtensions) {
-        this.add(extension)
-      }
-    })
+    await Promise.all([
+      ...coreExtensions.map(extension => this.add(extension)),
+      ...externalExtensions.map(extension => this.add(extension))
+    ])
   }
 
   /**
@@ -101,12 +98,23 @@ class ExtensionsRepository extends TypedEventTarget<RepositoryEvents> implements
 
   private delete(name: string) {
     delete this.extensions[name]
+    useExtensionSettings.getState().deleteAllFromExtension(name)
 
     this.dispatchTypedEvent(ExtensionsRepoEventTypes.REMOVED, new ExtensionRemovedEvent(name))
   }
 
   private async loadExtension(extension: Extension) {
     this.extensions[extension.name] = extension
+
+    const extensionSettingsStore = useExtensionSettings.getState()
+    const savedSettings = extensionSettingsStore.getAllFromExtension(extension.name)
+
+    try {
+      const extensionSettings = extension.init(savedSettings)
+      extensionSettingsStore.addSettings(extension.name, extensionSettings)
+    } catch (error) {
+      console.error(`Error initializing extension: ${extension.name}`, error)
+    }
 
     this.dispatchTypedEvent(ExtensionsRepoEventTypes.LOADED, new ExtensionLoadedEvent(extension))
   }

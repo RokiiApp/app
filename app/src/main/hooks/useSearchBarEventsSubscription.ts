@@ -5,13 +5,23 @@ import { CHANNELS } from '@/common/constants/events'
 
 import { useEffect } from 'react'
 import { useRokiiSettings } from '@/stores/rokii-settings'
+import { navigate, useHashLocation } from 'wouter/use-hash-location'
 
 export const useSearchBarEventsSubscription = (mainInput: React.RefObject<HTMLInputElement>) => {
   const updateTerm = useInputStore(s => s.updateTerm)
   const selectOnShow = useRokiiSettings(s => s.selectOnShow)
+  const [location] = useHashLocation()
 
   const onDocumentKeydown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
+      event.preventDefault()
+
+      if (location !== '/') {
+        navigate('/')
+        return
+      }
+
+      send(CHANNELS.ClearInput)
       send(CHANNELS.FocusInput)
     }
   }
@@ -49,5 +59,5 @@ export const useSearchBarEventsSubscription = (mainInput: React.RefObject<HTMLIn
       promiseUblistenClear.then(unlisten => unlisten())
       promiseUnlistenShowterm.then(unlisten => unlisten())
     }
-  }, [mainInput])
+  }, [mainInput, location])
 }

@@ -3,37 +3,39 @@ import { useGlobalResultsStore } from '@/stores/GlobalResultsStore'
 import { ExtensionLoadedEvent, ExtensionsRepoEventTypes, ExtensionRemovedEvent } from '@/extensions/repo/Events'
 import { extensionsRepository } from '@/extensions/repo/ExtensionsRespository'
 import { ExtensionContextProvider } from '@/services/plugins/ContextProvider'
-import { useExtensionSettings } from '@/stores/ExtensionSettingsStore'
+import { useInputStore } from '@/stores/InputStore'
+import { useHashLocation } from 'wouter/use-hash-location'
+import { useRef } from 'react'
 
-// TODO: Suscribe to unload plugin event to remove plugin from state
-export const useRunExtensions = (term: string) => {
+export const useAppLifecycle = () => {
+  const term = useInputStore(state => state.term)
+  const [location] = useHashLocation()
   const removeAllActions = useGlobalResultsStore(s => s.removeAllActions)
   const removeActionsFromExtension = useGlobalResultsStore(s => s.removeActionsFromExtension)
-  const updateExtensionSettings = useExtensionSettings(s => s.addSettings)
-  const getExtensionSettings = useExtensionSettings(s => s.getAllFromExtension)
+  const isHome = location === '/'
+  const termRef = useRef(term)
+  const isHomeRef = useRef(isHome)
 
-  const onExtensionAdded = ({ detail }: ExtensionLoadedEvent) => {
-    const { extension } = detail
+  termRef.current = term
+  isHomeRef.current = isHome
 
-    const extensionContextProvider = new ExtensionContextProvider(extension.name, useGlobalResultsStore)
-    const extensionContext = extensionContextProvider.get(term)
+  const runExtension = (extensionName: string, termValue: string) => {
+    const extension = extensionsRepository.get(extensionName)
+    if (!extension) return
 
-    const savedSettings = getExtensionSettings(extension.name)
-
-    try {
-      const extensionSettings = extension.init(savedSettings)
-      updateExtensionSettings(extension.name, extensionSettings)
-    } catch (error) {
-      // Do not fail on plugin errors, just log them to console
-      console.log('Error initializing plugin', extension, error)
-    }
+    const extensionContextProvider = new ExtensionContextProvider(extensionName, useGlobalResultsStore)
+    const extensionContext = extensionContextProvider.get(termValue)
 
     try {
-      // HERE IS WHERE WE PROVIDE THE API TO THE PLUGIN
       extension.run(extensionContext)
     } catch (error) {
-      // Do not fail on plugin errors, just log them to console
-      console.log('Error running plugin', extension, error)
+      console.error(`Error running plugin: ${extensionName}`, error)
+    }
+  }
+
+  const onExtensionAdded = ({ detail }: ExtensionLoadedEvent) => {
+    if (isHomeRef.current) {
+      runExtension(detail.extension.name, termRef.current)
     }
   }
 
@@ -44,29 +46,16 @@ export const useRunExtensions = (term: string) => {
   }
 
   useEffect(() => {
-    // Reset results state to initial state
     removeAllActions()
 
-    const allPlugins = extensionsRepository.getAll()
-
-    for (const [name, extension] of Object.entries(allPlugins)) {
-      const { name: extensionName } = extension
-
-      const extensionContextProvider = new ExtensionContextProvider(extensionName, useGlobalResultsStore)
-      const extensionContext = extensionContextProvider.get(term)
-
-      try {
-        // HERE IS WHERE WE PROVIDE THE API TO THE PLUGIN
-        extension.run(extensionContext)
-      } catch (error) {
-        // Do not fail on plugin errors, just log them to console
-        console.log('Error running plugin', name, error)
+    if (isHome) {
+      for (const extensionName of Object.keys(extensionsRepository.getAll())) {
+        runExtension(extensionName, term)
       }
     }
 
-    // Reset results state on unmount so we don't have stale results and autocomplete values
     return () => removeAllActions()
-  }, [term])
+  }, [term, isHome])
 
   useEffect(() => {
     extensionsRepository.addEventListener(ExtensionsRepoEventTypes.LOADED, onExtensionAdded)
@@ -76,5 +65,5 @@ export const useRunExtensions = (term: string) => {
       extensionsRepository.removeEventListener(ExtensionsRepoEventTypes.LOADED, onExtensionAdded)
       extensionsRepository.removeEventListener(ExtensionsRepoEventTypes.REMOVED, onExtensionRemoved)
     }
-  }, [extensionsRepository, term])
+  }, [])
 }
