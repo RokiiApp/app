@@ -5,6 +5,7 @@ import { fetch } from '@tauri-apps/plugin-http'
 import { PackageJson } from './PackageJson'
 import { TarDownloader } from './TarDownloader'
 import { deleteScope } from '@/utils/text'
+import { CHANNELS } from '@/common/constants/events'
 
 /**
  * Lightweight npm client used to install/uninstall package, without resolving dependencies
@@ -19,6 +20,11 @@ export class NpmClient {
     // Initialize package.json
     const packageJsonPath = [dir, 'package.json'].join(sep())
     this.packageJson = new PackageJson(packageJsonPath)
+  }
+
+  private notifyExtensionsChanged () {
+    if (typeof window === 'undefined') return
+    window.dispatchEvent(new Event(CHANNELS.ExtensionsChanged))
   }
 
   private async downloadAndExtractPackage (
@@ -95,6 +101,7 @@ export class NpmClient {
       console.log(err)
     } finally {
       console.groupEnd()
+      this.notifyExtensionsChanged()
     }
   }
 
@@ -135,6 +142,7 @@ export class NpmClient {
       return false
     } finally {
       console.groupEnd()
+      this.notifyExtensionsChanged()
     }
   }
 }

@@ -1,20 +1,70 @@
 import { App, ExtensionContext } from "@rokii/api"
 import { useEffect, useState } from "react"
+import { extensionsRepository } from "@/extensions/repo/ExtensionsRespository"
+import { ExtensionsRepoEventTypes } from "@/extensions/repo/Events"
+import { CHANNELS } from "@/common/constants/events"
 
-const randomContext = Math.random().toString(36).substring(7)
+type PendingAppContext = {
+    pendingContext: true
+    appOwnContext: undefined
+}
 
-export const useOnAppRun = (app: App, globalContext: ExtensionContext) => {
-    const [appOwnContext, setAppOwnContext] = useState<any>(randomContext)
+type ResolvedAppContext<T> = {
+    pendingContext: false
+    appOwnContext: T | undefined
+}
+
+type AppContextState<T> = PendingAppContext | ResolvedAppContext<T>
+
+export const useOnAppRun = <T>(
+    app: App<T>,
+    globalContext: ExtensionContext
+): AppContextState<T> => {
+    const [contextState, setContextState] = useState<AppContextState<T>>({
+        pendingContext: true,
+        appOwnContext: undefined
+    })
 
     useEffect(() => {
-        if (app.onAppStart) {
-            app.onAppStart(globalContext).then(setAppOwnContext)
-        } else {
-            setAppOwnContext(undefined)
+        setContextState({
+            pendingContext: true,
+            appOwnContext: undefined
+        })
+
+        const refreshAppContext = () => {
+            if (app.onAppStart) {
+                app.onAppStart(globalContext).then(appOwnContext => {
+                    setContextState({
+                        pendingContext: false,
+                        appOwnContext
+                    })
+                })
+            } else {
+                setContextState({
+                    pendingContext: false,
+                    appOwnContext: undefined
+                })
+            }
         }
-    }, [])
 
-    const pendingContext = appOwnContext === randomContext
+        refreshAppContext()
 
-    return { pendingContext, appOwnContext }
+        const isExtensionsManager = app.id === "ExtensionsManager"
+
+        if (isExtensionsManager) {
+            extensionsRepository.addEventListener(ExtensionsRepoEventTypes.LOADED, refreshAppContext)
+            extensionsRepository.addEventListener(ExtensionsRepoEventTypes.REMOVED, refreshAppContext)
+            window.addEventListener(CHANNELS.ExtensionsChanged, refreshAppContext)
+        }
+
+        return () => {
+            if (isExtensionsManager) {
+                extensionsRepository.removeEventListener(ExtensionsRepoEventTypes.LOADED, refreshAppContext)
+                extensionsRepository.removeEventListener(ExtensionsRepoEventTypes.REMOVED, refreshAppContext)
+                window.removeEventListener(CHANNELS.ExtensionsChanged, refreshAppContext)
+            }
+        }
+    }, [app, globalContext])
+
+    return contextState
 }

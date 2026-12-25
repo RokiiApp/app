@@ -25,9 +25,9 @@ export const useRunApp = (input: string) => {
     return { results: [] }
   }
 
-  const context = useMemo(() => {
-    return new ExtensionContextProvider(extensionName, useAppResultsStore).get(input)
-  }, [input])
+  const context = useMemo(() => 
+    new ExtensionContextProvider(extensionName, useAppResultsStore).get(input)
+  , [input])
 
   const { pendingContext, appOwnContext } = useOnAppRun(extensionApp, context)
 
@@ -41,7 +41,7 @@ export const useRunApp = (input: string) => {
     return () => {
       removeAllResults()
     }
-  }, [input, pendingContext])
+  }, [input, pendingContext, appOwnContext])
 
   return { results }
 }

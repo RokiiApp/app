@@ -12,8 +12,16 @@ export const pluginToResult = (extension: ExtensionInfo, category: string): Item
         subtitle,
         group: category,
         id: extension.name,
-        run: () => {
-            client.installPackage(extension.name)
+        run: (event) => {
+            event.preventDefault()
+
+            if (extension.updateAvailable) {
+                client.updatePackage(extension.name)
+            } else if (extension.isInstalled) {
+                client.uninstallPackage(extension.name)
+            } else {
+                client.installPackage(extension.name)
+            }
         }
     })
 };

@@ -29,20 +29,24 @@ export class ExtensionContextProvider {
   private createExtensionContext(term: string): ExtensionContext {
     const context: ExtensionContext = {
       term,
+
       display: async (actions) => {
         const actionsStore = this.resultsStore.getState()
         actionsStore.addActions(actions, this.extensionName)
       },
+
       hide: (id) => {
         const actionsStore = this.resultsStore.getState()
         const fullId = `${this.extensionName}-${id}`
         actionsStore.removeAction(fullId)
       },
+
       update: (id, action) => {
         const actionsStore = this.resultsStore.getState()
         const fullId = `${this.extensionName}-${id}`
         actionsStore.updateAction(fullId, action)
       },
+
       actions: {
         reveal: async (path) => {
           await open(path, 'explorer')
@@ -60,6 +64,7 @@ export class ExtensionContextProvider {
           send(CHANNELS.ShowTerm, term)
         }
       },
+      
       settings: this.getExtensionSettings()
     }
 

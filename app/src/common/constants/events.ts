@@ -2,7 +2,8 @@ export const CHANNELS = {
   ClearInput: 'clear-input',
   ShowTerm: 'show-term',
   FocusInput: 'focus-input',
-  FocusPreview: 'focus-preview'
+  FocusPreview: 'focus-preview',
+  ExtensionsChanged: 'extensions-changed'
 } as const
 
 export type FocusableChannel = typeof CHANNELS.FocusInput | typeof CHANNELS.FocusPreview
