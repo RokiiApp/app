@@ -10,8 +10,10 @@ import { useRef } from 'react'
 export const useAppLifecycle = () => {
   const term = useInputStore(state => state.term)
   const [location] = useHashLocation()
+
   const removeAllActions = useGlobalResultsStore(s => s.removeAllActions)
   const removeActionsFromExtension = useGlobalResultsStore(s => s.removeActionsFromExtension)
+  
   const isHome = location === '/'
   const termRef = useRef(term)
   const isHomeRef = useRef(isHome)

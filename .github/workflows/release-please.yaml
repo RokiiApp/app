@@ -23,7 +23,7 @@ jobs:
         id: release
 
       - name: ensure rokii is latest release
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { data } = await github.rest.repos.listReleases({ 
@@ -48,17 +48,8 @@ jobs:
     if:  needs.release-please.outputs.is_rokii_release == 'true'
 
     steps:
-      - uses: actions/checkout@v4
-
-      - name: setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - uses: pnpm/action-setup@v3
-        name: Install pnpm
-        with:
-          version: 9
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
 
       - name: install Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -72,7 +63,7 @@ jobs:
 
       - name: get release id
         id: release_id
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           TAGNAME: ${{ needs.release-please.outputs.rokii_release_tagname }}
         with:
@@ -114,18 +105,8 @@ jobs:
     if:  needs.release-please.outputs.is_release == 'true'
 
     steps:
-      - uses: actions/checkout@v4
-
-      - name: setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          registry-url: 'https://registry.npmjs.org'
-
-      - uses: pnpm/action-setup@v3
-        name: Install pnpm
-        with:
-          version: 8
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
       
       - name: Install deps
         run: pnpm i

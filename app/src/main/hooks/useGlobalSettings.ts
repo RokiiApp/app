@@ -6,9 +6,10 @@ import { WindowManager } from "@/services/WindowManager"
 import { TrayMenu } from "@/services/TrayMenu"
 
 export const useGlobalSettings = () => {
-    const settings = useRokiiSettings(s => s.getAllSettings())
-
-    const { developerMode, hotkey, openAtLogin, theme } = settings
+    const developerMode = useRokiiSettings(s => s.developerMode)
+    const hotkey = useRokiiSettings(s => s.hotkey)
+    const openAtLogin = useRokiiSettings(s => s.openAtLogin)
+    const theme = useRokiiSettings(s => s.theme)
 
     useEffect(() => {
         const updateShortcut = async () => {

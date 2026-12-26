@@ -1,8 +1,9 @@
 import { useExtensionSettings } from '@/stores/ExtensionSettingsStore'
 import { InputComponentFabric } from './input-components/InputComponentFabric'
+import { useShallow } from 'zustand/react/shallow'
 
 function ExtensionSettings({ extensionName }: { extensionName: string }) {
-  const extensionSetting = useExtensionSettings((s) => s.getAllFromExtension(extensionName))
+  const extensionSetting = useExtensionSettings(useShallow((s) => s.getAllFromExtension(extensionName)))
   const add = useExtensionSettings((s) => s.addSetting)
 
   return (

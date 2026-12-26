@@ -9,7 +9,10 @@ import { getParam } from '@/main/utils/getParam'
 
 const SearchBar = () => {
   const [location] = useHashLocation()
-  const [term, updateTerm] = useInputStore(s => [s.term, s.updateTerm])
+  
+  const term = useInputStore(s => s.term)
+  const updateTerm = useInputStore(s => s.updateTerm)
+
   const mainInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
