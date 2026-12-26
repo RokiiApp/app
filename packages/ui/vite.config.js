@@ -1,7 +1,7 @@
 import { resolve } from 'path'
 import { defineConfig } from 'vite'
 
-import packageJson from './package.json'
+import packageJson from './package.json' with { type: 'json' }
 
 const externalDeps = Object.keys(packageJson.dependencies)
 
@@ -9,7 +9,7 @@ export default defineConfig({
   build: {
     lib: {
       // Could also be a dictionary or array of multiple entry points
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: resolve(import.meta.dirname, 'src/index.ts'),
       fileName: 'index',
       formats: ['es'],
     },

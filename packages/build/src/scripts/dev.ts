@@ -5,7 +5,7 @@ import { build } from "vite"
 
 const {
   default: pkgJson
-} = await import(url.pathToFileURL('package.json').href, { assert: { type: "json" } })
+} = await import(url.pathToFileURL('package.json').href, { with: { type: "json" } })
 
 const appName = 'app.rokii.dev'
 
