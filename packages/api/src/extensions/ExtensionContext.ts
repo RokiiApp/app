@@ -62,30 +62,15 @@ export const useNavigation = (): Navigation => {
     return navigation
 }
 
-export interface ExtensionContext {
+export interface AppContext {
     /**
      * Stack-based navigation API for extension app components.
      */
     navigation: Navigation
     /**
-     * A function that can be called to display the results of the extension.
-     */
-    display: (items: Item[]) => Promise<void>
-    /**
-     * Hide result from results list by id.
-     * You can use it to remove temporar results, like "loading..." placeholder
-     */
-    hide: (id: string) => Promise<void>
-    /**
-     * The input term that the user has entered.
+     * The term that was active before the app was opened.
      */
     term: string
-    /**
-     * A function that can be called to update the results of the extension.
-     * @param id A unique identifier for the item.
-     * @param item The item that will replace the current item.
-     */
-    update: (id: string, item: Item) => Promise<void>
     /**
      * Common actions that the extension can perform.
      */
@@ -131,4 +116,30 @@ export interface ExtensionContext {
      * An object containing the user settings for the extension.
      */
     settings: Record<string, any>
+}
+
+export interface ExtensionContext extends AppContext {
+    /**
+     * APIs for rendering and managing items in the launcher results list.
+     */
+    ui: {
+        /**
+         * Display items in the launcher results list.
+         */
+        displayItems: (items: Item[]) => Promise<void>
+        /**
+         * Hide an item from the launcher results list by id.
+         * Useful for removing temporary items such as loading placeholders.
+         */
+        hideItem: (id: string) => Promise<void>
+        /**
+         * Replace an item in the launcher results list by id.
+         */
+        updateItem: (id: string, item: Item) => Promise<void>
+    }
+    
+    /**
+     * The input term that the module is currently handling.
+     */
+    term: string
 }

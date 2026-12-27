@@ -9,7 +9,7 @@ const ExtensionsManagerExtension: ExtensionModule = {
   name: 'Extensions',
   icon,
   initializeAsync,
-  run: ({ display }) => display([managerLauncherAction]),
+  run: ({ ui }) => ui.displayItems([managerLauncherAction]),
   apps: [ ExtensionManagerApp ]
 }
 

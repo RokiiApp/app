@@ -1,6 +1,5 @@
 import { memo } from 'react'
 import { useApp } from '../hooks/useApp'
-import { useInputStore } from '@/stores/InputStore'
 
 type ExtensionAppProps = {
   extensionName: string
@@ -9,8 +8,7 @@ type ExtensionAppProps = {
 }
 
 const ExtensionApp = ({ extensionName, appId, previousTerm }: ExtensionAppProps) => {
-  const term = useInputStore((state) => state.term)
-  const { context, extensionApp } = useApp(term, extensionName, appId)
+  const { context, extensionApp } = useApp(previousTerm, extensionName, appId)
 
   if (extensionApp) {
     return extensionApp.render(context, { previousTerm })

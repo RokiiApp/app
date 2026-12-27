@@ -5,7 +5,7 @@ import { SettingsApp } from './SettingsApp'
 
 const RokiiExtension: ExtensionModule = {
     name: 'Rokii',
-    run: ({ display }) => display(items),
+    run: ({ ui }) => ui.displayItems(items),
     icon,
     apps: [SettingsApp]
 }

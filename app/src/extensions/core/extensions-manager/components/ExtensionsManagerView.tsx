@@ -1,4 +1,4 @@
-import { ExtensionContext, ScriptItem } from '@rokii/api'
+import { AppContext, ScriptItem } from '@rokii/api'
 import { ListLayout, ResultsList } from '@rokii/ui'
 import { useState } from 'react'
 import { useExtensions } from '../hooks/useExtensions'
@@ -8,7 +8,7 @@ import { ExtensionInfo } from '../types'
 import { ExtensionResultItem } from './ExtensionResultItem'
 
 type ExtensionsManagerViewProps = {
-    context: ExtensionContext
+    context: AppContext
     getExtensions: () => Promise<ExtensionInfo[]>
 }
 

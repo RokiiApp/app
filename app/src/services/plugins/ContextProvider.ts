@@ -1,4 +1,4 @@
-import type { ExtensionContext, Navigation } from '@rokii/api'
+import type { AppContext, ExtensionContext, Navigation } from '@rokii/api'
 import { CHANNELS } from '@/common/constants/events'
 import { send } from '@/common/ipc'
 import { ZustandResultsStore } from '@/entities/ResultsStore'
@@ -24,6 +24,17 @@ export class ExtensionContextProvider {
     return extensionContext
   }
 
+  public getAppContext(term: string): AppContext {
+    const { navigation, term: contextTerm, actions, settings } = this.createExtensionContext(term)
+
+    return {
+      navigation,
+      term: contextTerm,
+      actions,
+      settings
+    }
+  }
+
   /**
      * The method that provides the API to the plugin
      * @param term The input value from the user
@@ -34,21 +45,23 @@ export class ExtensionContextProvider {
 
       navigation: this.navigation,
 
-      display: async (actions) => {
-        const actionsStore = this.resultsStore.getState()
-        actionsStore.addActions(actions, this.extensionName)
-      },
+      ui: {
+        displayItems: async (items) => {
+          const actionsStore = this.resultsStore.getState()
+          actionsStore.addActions(items, this.extensionName)
+        },
 
-      hide: async (id) => {
-        const actionsStore = this.resultsStore.getState()
-        const fullId = `${this.extensionName}-${id}`
-        actionsStore.removeAction(fullId)
-      },
+        hideItem: async (id) => {
+          const actionsStore = this.resultsStore.getState()
+          const fullId = `${this.extensionName}-${id}`
+          actionsStore.removeAction(fullId)
+        },
 
-      update: async (id, action) => {
-        const actionsStore = this.resultsStore.getState()
-        const fullId = `${this.extensionName}-${id}`
-        actionsStore.updateAction(fullId, action)
+        updateItem: async (id, item) => {
+          const actionsStore = this.resultsStore.getState()
+          const fullId = `${this.extensionName}-${id}`
+          actionsStore.updateAction(fullId, item)
+        }
       },
 
       actions: {

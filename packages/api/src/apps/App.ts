@@ -1,4 +1,4 @@
-import { ExtensionContext } from "..";
+import { AppContext } from "..";
 import type { ReactNode } from "react";
 
 export type AppProps = {
@@ -7,5 +7,5 @@ export type AppProps = {
 
 export type App = {
     id: string;
-    render: (context: ExtensionContext, props: AppProps) => ReactNode;
+    render: (context: AppContext, props: AppProps) => ReactNode;
 }

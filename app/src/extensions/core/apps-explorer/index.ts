@@ -8,7 +8,7 @@ const apps: Record<string, AppEntry> = {}
 
 const refreshingItem = new InfoItem({ title: 'Refreshing apps list...', subtitle: 'This might take a while' })
 
-const run: ExtensionModule['run'] = async ({ term, update, display, actions }) => {
+const run: ExtensionModule['run'] = async ({ term, ui, actions }) => {
   // This is a hidden command that will refresh the apps list
   if (term === 'apps refresh') {
     const ACTION_ID = 'refresh'
@@ -16,13 +16,13 @@ const run: ExtensionModule['run'] = async ({ term, update, display, actions }) =
       title: 'Refresh apps list',
       id: ACTION_ID,
       run: async () => {
-        update(ACTION_ID, refreshingItem)
+        ui.updateItem(ACTION_ID, refreshingItem)
         await initializeAsync()
         actions.replaceTerm('')
       }
     })
 
-    display([refreshItem])
+    ui.displayItems([refreshItem])
     return
   }
 
@@ -37,7 +37,7 @@ const run: ExtensionModule['run'] = async ({ term, update, display, actions }) =
     return new ScriptItem({ title, icon: app.icon, run })
   })
 
-  display(results)
+  ui.displayItems(results)
 }
 
 // TODO: search the icons, and display them
