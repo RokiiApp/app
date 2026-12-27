@@ -2,7 +2,8 @@ import type { Item } from "./items"
 import { createContext, useContext, type ReactNode } from "react"
 
 /**
- * Stack-based navigation state shared by the Rokii launcher and extension components.
+ * Navigate between React views in the extension window. Push a view to move forward
+ * and pop it to return to the previous view.
  */
 export type Navigation = {
     /**
