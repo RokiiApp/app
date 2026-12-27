@@ -16,7 +16,7 @@ export const ExtensionsManagerView = ({
     context,
     getExtensions
 }: ExtensionsManagerViewProps) => {
-    const [term, setTerm] = useState(() => context.term)
+    const [term, setTerm] = useState('')
     const extensions = useExtensions(getExtensions)
     const items = useExtensionItems(extensions)
     const filteredItems = useExtensionSearch(items, term)
