@@ -1,6 +1,30 @@
 import type { Item } from "./items"
 import { createContext, useContext, type ReactNode } from "react"
 
+export type ToastType = "info" | "success" | "warning" | "error"
+
+export interface ToastOptions {
+    /**
+     * The notification text.
+     */
+    message: string
+    /**
+     * Optional notification title.
+     */
+    title?: string
+    /**
+     * Optional visual type.
+     */
+    type?: ToastType
+    /**
+     * Time in milliseconds before the notification is dismissed.
+     */
+    duration?: number
+}
+
+export type ToastInput = string | ToastOptions
+export type ShowToast = (toast: ToastInput) => void
+
 /**
  * Navigate between React views in the extension window. Push a view to move forward
  * and pop it to return to the previous view.
@@ -66,6 +90,10 @@ export interface ExtensionContext {
      * Common actions that the extension can perform.
      */
     actions: {
+        /**
+         * Show a toast notification.
+         */
+        showToast: ShowToast
         /**
          * Copy the given text to the clipboard.
          */

@@ -3,7 +3,8 @@ export const CHANNELS = {
   ShowTerm: 'show-term',
   FocusInput: 'focus-input',
   FocusPreview: 'focus-preview',
-  ExtensionsChanged: 'extensions-changed'
+  ExtensionsChanged: 'extensions-changed',
+  ShowToast: 'show-toast'
 } as const
 
 export type FocusableChannel = typeof CHANNELS.FocusInput | typeof CHANNELS.FocusPreview
@@ -13,6 +14,7 @@ export interface ChannelInterfaces {
   [CHANNELS.ShowTerm]: string
   [CHANNELS.FocusInput]: undefined
   [CHANNELS.FocusPreview]: undefined
+  [CHANNELS.ShowToast]: import('@rokii/api').ToastInput
 }
 
 export type ChannelInterfacesWithoutNeccesaryArgs = {

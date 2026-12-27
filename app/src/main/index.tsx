@@ -4,6 +4,7 @@ import { Rokii } from './Rokii'
 import { AppContextProvider } from './context/AppContext'
 import { RokiiNavigationProvider } from './context/NavigationContext'
 import { Home } from './routes/home'
+import { Toast } from './components/Toast'
 import './globals.css'
 
 const $root = document.getElementById('root') as HTMLElement;
@@ -13,6 +14,7 @@ ReactDOM.createRoot($root).render(
     <RokiiNavigationProvider initial={<Home />}>
       <AppContextProvider>
         <Rokii />
+        <Toast />
       </AppContextProvider>
     </RokiiNavigationProvider>
   </StrictMode>

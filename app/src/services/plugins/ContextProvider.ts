@@ -52,6 +52,9 @@ export class ExtensionContextProvider {
       },
 
       actions: {
+        showToast: (toast) => {
+          window.dispatchEvent(new CustomEvent(CHANNELS.ShowToast, { detail: toast }))
+        },
         reveal: async (path) => {
           await open(path, 'explorer')
         },
