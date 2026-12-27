@@ -34,6 +34,7 @@ export interface ListProps {
   onBack?: () => void
   canGoBack?: boolean
   selectOnShow?: boolean
+  sidebar?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -48,6 +49,7 @@ export const ListLayout = ({
   onBack,
   canGoBack,
   selectOnShow = false,
+  sidebar,
   children
 }: ListProps) => {
   const [internalText, setInternalText] = useState('')
@@ -162,7 +164,18 @@ export const ListLayout = ({
         className={styles.results}
         style={{ minHeight: 0, flex: 1, padding: 8, overflow: 'hidden' }}
       >
-        {children}
+        {sidebar ? (
+          <div className="flex h-full w-full min-h-0">
+            <div className="h-full min-w-0" style={{ width: '60%', flex: '0 0 60%' }}>{children}</div>
+            <aside
+              className="h-full min-w-0 overflow-auto border-l border-[var(--control-border)] px-4 py-3"
+              style={{ width: '40%', flex: '0 0 40%' }}
+              aria-label="Details"
+            >
+              {sidebar}
+            </aside>
+          </div>
+        ) : children}
       </div>
     </div>
   )

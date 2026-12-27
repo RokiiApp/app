@@ -3,6 +3,7 @@ import type React from 'react'
 export type ResultsListProps<T> = {
   items: T[]
   itemContent: (item: T, index: number, isSelected: boolean) => React.ReactNode
+  sidebar?: React.ReactNode | ((item: T | undefined, index: number) => React.ReactNode)
   getItemKey?: (item: T, index: number) => React.Key
   getItemGroup?: (item: T) => string | undefined
   onSelect?: (item: T, index: number, event: KeyboardEvent) => void

@@ -9,6 +9,7 @@ type UseSelectedIndexOptions<T> = {
   onSelect?: (item: T, index: number, event: KeyboardEvent) => void
   onAutocomplete?: (item: T, index: number) => void
   onSelectionChange?: (item: T | undefined, index: number) => void
+  sidebarRef?: React.RefObject<HTMLElement>
 }
 
 export function useSelectedIndex<T>({
@@ -16,7 +17,8 @@ export function useSelectedIndex<T>({
   visualItems,
   onSelect,
   onAutocomplete,
-  onSelectionChange
+  onSelectionChange,
+  sidebarRef
 }: UseSelectedIndexOptions<T>) {
   const [internalSelectedIndex, setInternalSelectedIndex] = useState(0)
   const selectedIndex = controlledSelectedIndex ?? internalSelectedIndex
@@ -51,9 +53,31 @@ export function useSelectedIndex<T>({
       const currentItem = visualItems[selectedIndex]
       if (!currentItem) return
 
-      if (event.key === 'Tab' && onAutocomplete) {
+      if (event.key === 'Tab') {
+        if (sidebarRef?.current) {
+          if (sidebarRef.current.contains(document.activeElement)) return
+
+          const firstFocusable = sidebarRef.current.querySelector<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+
+          if (firstFocusable) {
+            event.preventDefault()
+            firstFocusable.focus()
+            return
+          }
+
+          event.preventDefault()
+          sidebarRef.current.focus()
+          return
+        }
+        if (!onAutocomplete) return
         event.preventDefault()
         onAutocomplete(currentItem.item, selectedIndex)
+        return
+      }
+
+      if (sidebarRef?.current?.contains(document.activeElement)) {
         return
       }
 
