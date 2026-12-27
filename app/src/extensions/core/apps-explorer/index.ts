@@ -14,10 +14,15 @@ const run: ExtensionModule['run'] = async ({ term, ui, actions }) => {
     const ACTION_ID = 'refresh'
     const refreshItem = new ScriptItem({
       title: 'Refresh apps list',
+      keyword: ['apps refresh', 'refresh'],
       id: ACTION_ID,
-      run: async () => {
+      run: async (e) => {
+        e.preventDefault()
+
         ui.updateItem(ACTION_ID, refreshingItem)
+
         await initializeAsync()
+        
         actions.replaceTerm('')
       }
     })
