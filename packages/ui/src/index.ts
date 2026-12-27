@@ -5,4 +5,8 @@ export { KeyboardNavItem } from './KeyboardNavItem'
 export { focusableSelector } from './focusableSelector'
 export { FileIcon } from './FileIcon'
 export { SmartIcon } from './SmartIcon'
+export { ListLayout, setSearchTerm, focusSearchBar, clearSearchBar } from './ListLayout'
+export type { ListProps, ListLayoutProps } from './ListLayout'
+export { ResultsList } from './ResultsList'
+export type { ResultsListProps } from './ResultsList'
 export { FormComponents }

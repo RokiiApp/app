@@ -428,6 +428,9 @@ importers:
       react-select:
         specifier: 5.10.2
         version: 5.10.2(@types/react@18.3.33)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-virtuoso:
+        specifier: '*'
+        version: 4.18.27(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       typescript:
         specifier: 7.1.2
         version: 7.1.2

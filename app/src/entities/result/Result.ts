@@ -62,7 +62,7 @@ export class Result {
       return this
     }
   
-    async onSelect(e: Event | React.SyntheticEvent, _navigation: Navigation) {
+    async onSelect(e: Event | React.SyntheticEvent, _term: string, _navigation: Navigation) {
       if (e.defaultPrevented) return
       send(CHANNELS.ClearInput)
       await WindowManager.hide()

@@ -39,20 +39,20 @@ export class ExtensionContextProvider {
         actionsStore.addActions(actions, this.extensionName)
       },
 
-      hide: (id) => {
+      hide: async (id) => {
         const actionsStore = this.resultsStore.getState()
         const fullId = `${this.extensionName}-${id}`
         actionsStore.removeAction(fullId)
       },
 
-      update: (id, action) => {
+      update: async (id, action) => {
         const actionsStore = this.resultsStore.getState()
         const fullId = `${this.extensionName}-${id}`
         actionsStore.updateAction(fullId, action)
       },
 
       actions: {
-        showToast: (toast) => {
+        showToast: async (toast) => {
           window.dispatchEvent(new CustomEvent(CHANNELS.ShowToast, { detail: toast }))
         },
         reveal: async (path) => {
@@ -69,6 +69,15 @@ export class ExtensionContextProvider {
         },
         replaceTerm: async (term) => {
           send(CHANNELS.ShowTerm, term)
+        },
+        setSearchTerm: async (term) => {
+          send(CHANNELS.ShowTerm, term)
+        },
+        focusSearchBar: async () => {
+          send(CHANNELS.FocusInput)
+        },
+        clearSearchBar: async () => {
+          send(CHANNELS.ClearInput)
         }
       },
       

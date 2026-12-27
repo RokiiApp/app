@@ -2,7 +2,7 @@ import type { ShowToast, ToastInput } from "./ExtensionContext"
 
 export const SHOW_TOAST_EVENT = "show-toast"
 
-export const showToast: ShowToast = (toast) => {
+export const showToast: ShowToast = async (toast) => {
     if (typeof window === "undefined") return
 
     window.dispatchEvent(new CustomEvent<ToastInput>(SHOW_TOAST_EVENT, {

@@ -14,9 +14,9 @@ export class ScriptResult extends Result {
       this.script = action.run
     }
   
-    async onSelect(e: Event | React.SyntheticEvent, navigation: Navigation) {
+    async onSelect(e: Event | React.SyntheticEvent, _term: string, navigation: Navigation) {
       this.script(e, navigation)
   
-      await super.onSelect(e, navigation)
+      await super.onSelect(e, _term, navigation)
     }
 }

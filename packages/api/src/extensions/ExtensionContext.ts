@@ -23,7 +23,7 @@ export interface ToastOptions {
 }
 
 export type ToastInput = string | ToastOptions
-export type ShowToast = (toast: ToastInput) => void
+export type ShowToast = (toast: ToastInput) => Promise<void>
 
 /**
  * Navigate between React views in the extension window. Push a view to move forward
@@ -75,7 +75,7 @@ export interface ExtensionContext {
      * Hide result from results list by id.
      * You can use it to remove temporar results, like "loading..." placeholder
      */
-    hide: (id: string) => void
+    hide: (id: string) => Promise<void>
     /**
      * The input term that the user has entered.
      */
@@ -85,7 +85,7 @@ export interface ExtensionContext {
      * @param id A unique identifier for the item.
      * @param item The item that will replace the current item.
      */
-    update: (id: string, item: Item) => void
+    update: (id: string, item: Item) => Promise<void>
     /**
      * Common actions that the extension can perform.
      */
@@ -113,7 +113,19 @@ export interface ExtensionContext {
         /**
          * Replace the current term with the given term.
          */
-        replaceTerm: (term: string) => void
+        replaceTerm: (term: string) => Promise<void>
+        /**
+         * Set the search bar term.
+         */
+        setSearchTerm: (term: string) => Promise<void>
+        /**
+         * Focus the search bar.
+         */
+        focusSearchBar: () => Promise<void>
+        /**
+         * Clear the search bar.
+         */
+        clearSearchBar: () => Promise<void>
     },
     /**
      * An object containing the user settings for the extension.

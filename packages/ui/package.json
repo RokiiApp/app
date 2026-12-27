@@ -33,6 +33,7 @@
     "react-dom": "*",
     "react-fontawesome": "1.7.1",
     "react-select": "5.10.2",
+    "react-virtuoso": "*",
     "typescript": "*"
   },
   "devDependencies": {

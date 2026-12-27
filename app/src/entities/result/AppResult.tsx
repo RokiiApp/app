@@ -5,31 +5,29 @@ import { Result } from "./Result"
 type ExtensionAppProps = {
   extensionName: string
   appId: string
-  keepTerm: boolean
+  previousTerm: string
 }
 
 const LazyExtensionApp = lazy(async () => {
-  const module = await import("@/main/routes/app")
+  const module = await import("@/main/components/ExtensionApp")
   return { default: module.ExtensionApp as ComponentType<ExtensionAppProps> }
 })
 
 export class AppResult extends Result {
     appName: string
-    keepTerm: boolean
 
     constructor(action: AppItem, extensionName: string) {
       super(action, extensionName)
 
       this.appName = action.appName
-      this.keepTerm = action.keepTerm
     }
 
-    async onSelect(_event: Event | React.SyntheticEvent, navigation: Navigation) {
+    async onSelect(_event: Event | React.SyntheticEvent, term: string, navigation: Navigation) {
       navigation.push(
         <LazyExtensionApp
           extensionName={this.extension}
           appId={this.appName}
-          keepTerm={this.keepTerm}
+          previousTerm={term}
         />
       )
     }

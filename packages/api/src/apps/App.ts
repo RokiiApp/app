@@ -1,7 +1,11 @@
 import { ExtensionContext } from "..";
+import type { ReactNode } from "react";
 
-export type App<T = any> = {
+export type AppProps = {
+    previousTerm: string
+}
+
+export type App = {
     id: string;
-    run: (context: ExtensionContext, ownContext: T) => Promise<void>;
-    onAppStart?: (settings: Record<string, any>) => Promise<T>;
+    render: (context: ExtensionContext, props: AppProps) => ReactNode;
 }

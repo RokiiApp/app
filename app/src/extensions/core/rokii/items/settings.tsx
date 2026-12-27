@@ -1,12 +1,8 @@
-import { ScriptItem } from '@rokii/api'
-import { Settings } from '@/main/routes/settings'
+import { AppItem } from '@rokii/api'
+import { SettingsApp } from '../SettingsApp'
 
-export const openSettings = new ScriptItem({
+export const openSettings = new AppItem({
     title: 'Open Settings',
-    run: (e, navigation) => {
-        // Avoid hiding the rokii window
-        e.preventDefault()
-        navigation.push(<Settings />)
-    },
+    appName: SettingsApp.id,
     keyword: ['RoKii Preferences', 'cfg', 'config', 'params']
 })
