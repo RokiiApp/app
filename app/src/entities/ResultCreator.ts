@@ -2,15 +2,7 @@ import { Result } from './result/Result'
 import { ScriptResult } from './result/ScriptResult'
 import { AppResult } from './result/AppResult'
 import { InfoResult } from './result/InfoResult'
-import { AppItem, Item, ItemTypes, ScriptItem } from '@rokii/api'
-
-function isScriptItem(action: Item): action is ScriptItem {
-    return action.type === ItemTypes.SCRIPT
-  }
-  
-  function isAppItem(action: Item): action is AppItem {
-    return action.type === ItemTypes.APP
-  }
+import { isAppItem, isScriptItem, Item } from '@rokii/api'
 
 /**
  * This class is responsible for creating the correct result based on the item

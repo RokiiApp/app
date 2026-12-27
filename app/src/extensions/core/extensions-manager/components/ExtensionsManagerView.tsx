@@ -1,10 +1,10 @@
-import { AppContext, ScriptItem } from '@rokii/api'
+import { AppContext } from '@rokii/api'
 import { ListLayout, ResultsList } from '@rokii/ui'
 import { useState } from 'react'
 import { useExtensions } from '../hooks/useExtensions'
 import { useExtensionItems } from '../hooks/useExtensionItems'
 import { useExtensionSearch } from '../hooks/useExtensionSearch'
-import { ExtensionInfo } from '../types'
+import { ExtensionInfo, ExtensionManagerItem } from '../types'
 import { ExtensionResultItem } from './ExtensionResultItem'
 
 type ExtensionsManagerViewProps = {
@@ -21,9 +21,7 @@ export const ExtensionsManagerView = ({
     const items = useExtensionItems(extensions)
     const filteredItems = useExtensionSearch(items, term)
 
-    const runItem = (item: ScriptItem, event: Parameters<ScriptItem['run']>[0]) => {
-        void item.run(event, context.navigation)
-    }
+    const runItem = (item: ExtensionManagerItem) => item.run()
 
     return (
         <ListLayout
@@ -70,11 +68,11 @@ export const ExtensionsManagerView = ({
                                     )}
                                 </dl>
                             )}
-                            {extension && item instanceof ScriptItem && (
+                            {extension && (
                                 <button
                                     type="button"
                                     className="rounded-md border border-[var(--control-border)] bg-[var(--surface-muted)] px-3 py-2 text-sm font-medium text-[var(--foreground-color)] hover:bg-[var(--surface-hover)]"
-                                    onClick={(event) => runItem(item, event)}
+                                    onClick={() => runItem(item)}
                                 >
                                     {extension.updateAvailable
                                         ? 'Update'
@@ -87,11 +85,7 @@ export const ExtensionsManagerView = ({
                     )
                 }}
                 onAutocomplete={(item) => setTerm(item.autocomplete)}
-                onSelect={(item, _index, event) => {
-                    if (item instanceof ScriptItem) {
-                        runItem(item, event)
-                    }
-                }}
+                onSelect={(item) => runItem(item)}
                 itemContent={(item, _index, isSelected) => (
                     <ExtensionResultItem
                         item={item}

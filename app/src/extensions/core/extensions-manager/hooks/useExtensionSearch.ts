@@ -1,7 +1,7 @@
-import { Item } from '@rokii/api'
 import { useMemo } from 'react'
+import { ExtensionManagerItem } from '../types'
 
-export const useExtensionSearch = (items: Item[], term: string) => {
+export const useExtensionSearch = (items: ExtensionManagerItem[], term: string) => {
     return useMemo(() => {
         const normalizedTerm = term.trim().toLowerCase()
         if (!normalizedTerm) return items

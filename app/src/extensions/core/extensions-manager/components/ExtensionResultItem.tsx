@@ -1,9 +1,9 @@
-import { Item, ScriptItem } from '@rokii/api'
+import { ExtensionManagerItem } from '../types'
 
 type ExtensionResultItemProps = {
-    item: Item
+    item: ExtensionManagerItem
     isSelected: boolean
-    onRun: (item: ScriptItem, event: Parameters<ScriptItem['run']>[0]) => void
+    onRun: (item: ExtensionManagerItem) => void
 }
 
 export const ExtensionResultItem = ({
@@ -16,11 +16,7 @@ export const ExtensionResultItem = ({
         className={`w-full min-h-12 rounded-lg px-2 py-1.5 mb-1 text-left ${
             isSelected ? 'bg-result-background-selected' : 'bg-result-background'
         }`}
-        onClick={(event) => {
-            if (item instanceof ScriptItem) {
-                onRun(item, event)
-            }
-        }}
+        onClick={() => onRun(item)}
     >
         <span className={`${isSelected ? 'text-result-title-selected' : 'text-result-title'} text-sm font-medium`}>
             {item.title}

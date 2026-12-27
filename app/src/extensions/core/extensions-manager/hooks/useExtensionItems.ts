@@ -1,12 +1,11 @@
-import { Item } from '@rokii/api'
 import { useMemo } from 'react'
-import { ExtensionInfo } from '../types'
+import { ExtensionInfo, ExtensionManagerItem } from '../types'
 import { categorizeExtensions } from '../utils/categorizePlugins'
 import { pluginToResult } from '../utils/pluginToResult'
 
 export const useExtensionItems = (extensions: ExtensionInfo[]) => {
     return useMemo(() => {
-        const items: Item[] = []
+        const items: ExtensionManagerItem[] = []
         const categorized = categorizeExtensions(extensions)
 
         for (const [category, plugins] of Object.entries(categorized)) {
