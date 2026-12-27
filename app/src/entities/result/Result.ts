@@ -1,6 +1,6 @@
 import { CHANNELS } from '@/common/constants/events'
 import { send } from '@/common/ipc'
-import { Item } from '@rokii/api'
+import { Item, Navigation } from '@rokii/api'
 import { WindowManager } from '@/services/WindowManager'
 import { Icon, ensureIcon } from "@/entities/Icon"
 import { extensionsRepository } from '@/extensions/repo/ExtensionsRespository'
@@ -62,7 +62,7 @@ export class Result {
       return this
     }
   
-    async onSelect(e: Event | React.SyntheticEvent) {
+    async onSelect(e: Event | React.SyntheticEvent, _navigation: Navigation) {
       if (e.defaultPrevented) return
       send(CHANNELS.ClearInput)
       await WindowManager.hide()

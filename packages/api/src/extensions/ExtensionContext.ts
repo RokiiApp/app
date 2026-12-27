@@ -1,17 +1,47 @@
 import type { Item } from "./items"
+import { createContext, useContext, type ReactNode } from "react"
 
 /**
- * Rokii provides the extensions with a context that contains relevant
- * information about the current state of the application.
- * 
- * The context is provided every time the extension is executed.
- * 
- * Some of the information provided in the context includes:
- * - The input term that the user has entered.
- * - A function that can be called to display the results of the extension.
- * 
+ * Stack-based navigation state shared by the Rokii launcher and extension components.
  */
+export type Navigation = {
+    /**
+     * Add a component to the navigation stack.
+     */
+    push: (element: ReactNode) => void
+    /**
+     * Remove the last component from the navigation stack.
+     */
+    pop: () => void
+}
+
+/**
+ * The shared React context used for stack-based navigation.
+ *
+ * Rokii provides this context to both the launcher and extension components.
+ */
+export const NavigationContext = createContext<Navigation | null>(null)
+
+/**
+ * Get the shared stack-based navigation API.
+ *
+ * This hook must be used inside the Rokii navigation context.
+ */
+export const useNavigation = (): Navigation => {
+    const navigation = useContext(NavigationContext)
+
+    if (!navigation) {
+        throw new Error("useNavigation must be used within a NavigationContext provider")
+    }
+
+    return navigation
+}
+
 export interface ExtensionContext {
+    /**
+     * Stack-based navigation API for extension app components.
+     */
+    navigation: Navigation
     /**
      * A function that can be called to display the results of the extension.
      */

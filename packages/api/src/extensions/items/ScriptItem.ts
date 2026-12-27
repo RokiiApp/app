@@ -1,8 +1,9 @@
 import type { SyntheticEvent } from "react"
+import type { Navigation } from "../ExtensionContext"
 import { ItemTypes } from "."
 import { Item, type ItemParams } from "./Item"
 
-export type ScriptRunner = (e: Event | SyntheticEvent) => void | Promise<void>
+export type ScriptRunner = (e: Event | SyntheticEvent, navigation: Navigation) => void | Promise<void>
 
 export class ScriptItem extends Item {
     run: ScriptRunner

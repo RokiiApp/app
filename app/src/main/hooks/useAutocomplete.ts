@@ -1,6 +1,7 @@
 import { useAutocompleteStore } from '@/stores/AutocompleteStore'
 import { getAutocompleteValue } from '../utils/getAutocompleteValue'
 import { useInputStore } from '@/stores/InputStore'
+import { useCallback } from 'react'
 
 /**
  * Hook to control the autocomplete feature.
@@ -12,10 +13,10 @@ export const useAutocomplete = () => {
   const value = useAutocompleteStore(s => s.value)
   const updateValue = useAutocompleteStore(s => s.updateValue)
 
-  const requestAutocomplete = (autocompleteSuggestion: string) => {
+  const requestAutocomplete = useCallback((autocompleteSuggestion: string) => {
     const result = getAutocompleteValue(autocompleteSuggestion, term)
     updateValue(result)
-  }
+  }, [term, updateValue])
 
   return { value, requestAutocomplete }
 }

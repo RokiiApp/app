@@ -2,31 +2,29 @@ import { extensionsRepository } from '@/extensions/repo/ExtensionsRespository'
 import { ExtensionContextProvider } from '@/services/plugins/ContextProvider'
 import { useAppResultsStore } from '@/stores/AppResultsStore'
 import { useEffect, useMemo } from 'react'
-import { navigate } from 'wouter/use-hash-location'
 import { useOnAppRun } from './useOnAppRun'
-import { useAppParamsInfo } from './useAppParamsInfo'
+import { useNavigation } from '@rokii/api'
 
-export const useRunApp = (input: string) => {
-  const [results, removeAllResults] = useAppResultsStore((s) => [s.actions, s.removeAllActions])
-
-  const { extensionName, appId } = useAppParamsInfo()
+export const useRunApp = (input: string, extensionName: string, appId: string) => {
+  const results = useAppResultsStore((s) => s.actions)
+  const removeAllResults = useAppResultsStore((s) => s.removeAllActions)
 
   const extension = useMemo(() => extensionsRepository.get(extensionName), [extensionName])
 
   if (!extension || !appId) {
-    navigate('/')
     return { results: [] }
   }
 
   const extensionApp = useMemo(() => extension.getApp(appId), [appId])
   
   if (!extensionApp) {
-    navigate('/')
     return { results: [] }
   }
 
+  const navigation = useNavigation()
+
   const context = useMemo(() => 
-    new ExtensionContextProvider(extensionName, useAppResultsStore).get(input)
+    new ExtensionContextProvider(extensionName, useAppResultsStore, navigation).get(input)
   , [input])
 
   const { pendingContext, appOwnContext } = useOnAppRun(extensionApp, context)

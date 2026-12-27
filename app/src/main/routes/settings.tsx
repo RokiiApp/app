@@ -33,7 +33,7 @@ export { memoizedSettingsPage as Settings }
 
 const SettingsTopBar = ({ section }: { section: string }) => {
     return <header className='flex items-center gap-2 h-full'>
-        <BackButton backLocation='/' />
+        <BackButton />
         <h1 className='text-input text-xl font-bold'>Settings</h1>
         <h2 className='text-input text-md font-light'>/ {section}</h2>
     </header>

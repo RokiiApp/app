@@ -1,4 +1,4 @@
-import type { ScriptItem } from '@rokii/api'
+import type { Navigation, ScriptItem } from '@rokii/api'
 import { Result } from './Result'
 
 /**
@@ -14,9 +14,9 @@ export class ScriptResult extends Result {
       this.script = action.run
     }
   
-    async onSelect(e: Event | React.SyntheticEvent) {
-      this.script(e)
+    async onSelect(e: Event | React.SyntheticEvent, navigation: Navigation) {
+      this.script(e, navigation)
   
-      await super.onSelect(e)
+      await super.onSelect(e, navigation)
     }
 }

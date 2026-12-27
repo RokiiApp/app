@@ -1,12 +1,12 @@
 import { ScriptItem } from '@rokii/api'
-import { navigate } from 'wouter/use-hash-location'
+import { Settings } from '@/main/routes/settings'
 
 export const openSettings = new ScriptItem({
     title: 'Open Settings',
-    run: (e) => {
+    run: (e, navigation) => {
         // Avoid hiding the rokii window
         e.preventDefault()
-        navigate('/settings')
+        navigation.push(<Settings />)
     },
     keyword: ['RoKii Preferences', 'cfg', 'config', 'params']
 })

@@ -5,26 +5,9 @@ import { CHANNELS } from '@/common/constants/events'
 
 import { useEffect } from 'react'
 import { useRokiiSettings } from '@/stores/rokii-settings'
-import { navigate, useHashLocation } from 'wouter/use-hash-location'
-
 export const useSearchBarEventsSubscription = (mainInput: React.RefObject<HTMLInputElement>) => {
   const updateTerm = useInputStore(s => s.updateTerm)
   const selectOnShow = useRokiiSettings(s => s.selectOnShow)
-  const [location] = useHashLocation()
-
-  const onDocumentKeydown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-
-      if (location !== '/') {
-        navigate('/')
-        return
-      }
-
-      send(CHANNELS.ClearInput)
-      send(CHANNELS.FocusInput)
-    }
-  }
 
   const handleShowEvent = () => {
     send(CHANNELS.FocusInput)
@@ -35,15 +18,12 @@ export const useSearchBarEventsSubscription = (mainInput: React.RefObject<HTMLIn
   }
 
   const cleanup = () => {
-    window.removeEventListener('keydown', onDocumentKeydown)
     window.removeEventListener('beforeunload', cleanup)
   }
 
   useEffect(() => {
     if (!mainInput) return
 
-    // Add some global key handlers
-    window.addEventListener('keydown', onDocumentKeydown)
     // Cleanup event listeners on unload
     // NOTE: when page refreshed (location.reload) componentWillUnmount is not called
     window.addEventListener('beforeunload', cleanup)
@@ -59,5 +39,5 @@ export const useSearchBarEventsSubscription = (mainInput: React.RefObject<HTMLIn
       promiseUblistenClear.then(unlisten => unlisten())
       promiseUnlistenShowterm.then(unlisten => unlisten())
     }
-  }, [mainInput, location])
+  }, [mainInput])
 }

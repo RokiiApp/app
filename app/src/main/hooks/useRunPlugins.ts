@@ -4,17 +4,17 @@ import { ExtensionLoadedEvent, ExtensionsRepoEventTypes, ExtensionRemovedEvent }
 import { extensionsRepository } from '@/extensions/repo/ExtensionsRespository'
 import { ExtensionContextProvider } from '@/services/plugins/ContextProvider'
 import { useInputStore } from '@/stores/InputStore'
-import { useHashLocation } from 'wouter/use-hash-location'
 import { useRef } from 'react'
+import { useRokiiNavigation } from '@/main/context/NavigationContext'
 
 export const useAppLifecycle = () => {
   const term = useInputStore(state => state.term)
-  const [location] = useHashLocation()
+  const navigation = useRokiiNavigation()
 
   const removeAllActions = useGlobalResultsStore(s => s.removeAllActions)
   const removeActionsFromExtension = useGlobalResultsStore(s => s.removeActionsFromExtension)
   
-  const isHome = location === '/'
+  const isHome = navigation.stack.length === 1
   const termRef = useRef(term)
   const isHomeRef = useRef(isHome)
 
@@ -25,7 +25,7 @@ export const useAppLifecycle = () => {
     const extension = extensionsRepository.get(extensionName)
     if (!extension) return
 
-    const extensionContextProvider = new ExtensionContextProvider(extensionName, useGlobalResultsStore)
+    const extensionContextProvider = new ExtensionContextProvider(extensionName, useGlobalResultsStore, navigation)
     const extensionContext = extensionContextProvider.get(termValue)
 
     try {

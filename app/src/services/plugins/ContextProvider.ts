@@ -1,4 +1,4 @@
-import type { ExtensionContext } from '@rokii/api'
+import type { ExtensionContext, Navigation } from '@rokii/api'
 import { CHANNELS } from '@/common/constants/events'
 import { send } from '@/common/ipc'
 import { ZustandResultsStore } from '@/entities/ResultsStore'
@@ -10,10 +10,12 @@ import { open } from '@tauri-apps/plugin-shell'
 export class ExtensionContextProvider {
   extensionName: string
   resultsStore: ZustandResultsStore
+  navigation: Navigation
 
-  constructor(extensionName: string, resultsStore: ZustandResultsStore) {
+  constructor(extensionName: string, resultsStore: ZustandResultsStore, navigation: Navigation) {
     this.extensionName = extensionName
     this.resultsStore = resultsStore
+    this.navigation = navigation
   }
 
   public get(term: string): ExtensionContext {
@@ -29,6 +31,8 @@ export class ExtensionContextProvider {
   private createExtensionContext(term: string): ExtensionContext {
     const context: ExtensionContext = {
       term,
+
+      navigation: this.navigation,
 
       display: async (actions) => {
         const actionsStore = this.resultsStore.getState()

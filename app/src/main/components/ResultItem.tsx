@@ -1,5 +1,6 @@
 import { SmartIcon } from '@rokii/ui'
 import type { Result } from '@/entities/result/Result'
+import { useNavigation } from '@rokii/api'
 
 interface ResultProps {
     isSelected: boolean
@@ -8,6 +9,7 @@ interface ResultProps {
 
 function ResultItem({ isSelected, result }: ResultProps) {
     const { icon, title, subtitle, extension } = result
+    const navigation = useNavigation()
 
     return (
         <div
@@ -16,7 +18,7 @@ function ResultItem({ isSelected, result }: ResultProps) {
                 w-full min-h-12 rounded-lg cursor-pointer px-2 py-1.5 hover:bg-result-background-hover mb-1
                 ${isSelected ? "bg-result-background-selected" : "bg-result-background"}`
             }
-            onClick={(e) => result.onSelect(e)}
+            onClick={(e) => {result.onSelect(e, navigation)}}
         >
 
             <div className="min-w-0 flex-1 flex items-center gap-2">

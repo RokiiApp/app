@@ -1,15 +1,10 @@
 import { memo, useEffect, useRef } from 'react'
-import { useHashLocation } from 'wouter/use-hash-location'
-
 import { useSearchBarEventsSubscription } from '@/main/hooks/useSearchBarEventsSubscription'
 import { useInputStore } from '@/stores/InputStore'
 import { CHANNELS } from '@/common/constants/events'
 import { useFocusSuscription } from '@/main/hooks/useFocusSuscription'
-import { getParam } from '@/main/utils/getParam'
 
-const SearchBar = () => {
-  const [location] = useHashLocation()
-  
+const SearchBar = ({ keepTerm = false }: { keepTerm?: boolean }) => {
   const term = useInputStore(s => s.term)
   const updateTerm = useInputStore(s => s.updateTerm)
 
@@ -17,11 +12,10 @@ const SearchBar = () => {
 
   useEffect(() => {
     mainInput.current?.focus()
-    const keepTerm = getParam("keepterm")
-    if (keepTerm !== "true") {
+    if (!keepTerm) {
       updateTerm('')
     }
-  }, [location])
+  }, [keepTerm])
 
   useSearchBarEventsSubscription(mainInput)
   useFocusSuscription(mainInput, CHANNELS.FocusInput)

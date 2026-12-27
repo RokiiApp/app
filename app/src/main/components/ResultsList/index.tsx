@@ -10,10 +10,12 @@ import { useResultsAutoscroll } from '@/main/hooks/useResultsAutoscroll'
 import { useTermFilter } from '@/main/hooks/useTermFilter'
 import ResultItem from '../ResultItem'
 import { GroupByFunction } from '@/main/utils/groupBy'
+import { useNavigation } from '@rokii/api'
 
 const ResultsList = ({ items, groupBy }: { items: Result[], groupBy: GroupByFunction }) => {
   // Filter items that don't match the term
   const results = useTermFilter(items)
+  const navigation = useNavigation()
 
   const {
     selectedResult,
@@ -38,7 +40,7 @@ const ResultsList = ({ items, groupBy }: { items: Result[], groupBy: GroupByFunc
     // Execute action
     if (e.key === 'Enter') {
       if (selectedResult) {
-        selectedResult.onSelect(e)
+        selectedResult.onSelect(e, navigation)
       }
     }
 
@@ -60,11 +62,13 @@ const ResultsList = ({ items, groupBy }: { items: Result[], groupBy: GroupByFunc
     }
   }, [onKeyDown])
 
-  if (results.length === 0) return null
+  useEffect(() => {
+    if (selectedResult) {
+      requestAutocomplete(selectedResult.autocomplete)
+    }
+  }, [selectedResult, requestAutocomplete])
 
-  if (selectedResult) {
-    requestAutocomplete(selectedResult.autocomplete)
-  }
+  if (results.length === 0) return null
 
   if (groupCounts.length === 0) {
     return <Virtuoso

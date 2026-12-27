@@ -6,13 +6,19 @@ import { InputBox } from '@/main/components/InputBox'
 import { RokiiLayout } from '../components/RokiiLayout'
 import { groupByCustomGroup } from '../utils/groupBy'
 
-const ExtensionApp = () => {
+type ExtensionAppProps = {
+  extensionName: string
+  appId: string
+  keepTerm: boolean
+}
+
+const ExtensionApp = ({ extensionName, appId, keepTerm }: ExtensionAppProps) => {
   const term = useInputStore((state) => state.term)
 
-  const { results } = useRunApp(term)
+  const { results } = useRunApp(term, extensionName, appId)
 
   return <RokiiLayout
-    TopBar={<InputBox />}
+    TopBar={<InputBox keepTerm={keepTerm} />}
     ContentContainer={<ResultsList items={results} groupBy={groupByCustomGroup} />}
   />
 }

@@ -2,14 +2,18 @@ import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client'
 import { Rokii } from './Rokii'
 import { AppContextProvider } from './context/AppContext'
+import { RokiiNavigationProvider } from './context/NavigationContext'
+import { Home } from './routes/home'
 import './globals.css'
 
 const $root = document.getElementById('root') as HTMLElement;
 
 ReactDOM.createRoot($root).render(
   <StrictMode>
-    <AppContextProvider>
-      <Rokii />
-    </AppContextProvider>
+    <RokiiNavigationProvider initial={<Home />}>
+      <AppContextProvider>
+        <Rokii />
+      </AppContextProvider>
+    </RokiiNavigationProvider>
   </StrictMode>
 )

@@ -1,12 +1,13 @@
-import { memo } from 'react'
-import { Router, Route } from 'wouter'
-import { useHashLocation } from 'wouter/use-hash-location'
+import { memo, Suspense } from 'react'
 
 import { useGlobalSettings } from '@/main/hooks/useGlobalSettings'
-import { Home } from '@/main/routes/home'
-import { ExtensionApp } from '@/main/routes/app'
-import { Settings } from '@/main/routes/settings'
 import { useWindowListeners } from './hooks/useWindowListeners'
+import { useRokiiNavigation } from './context/NavigationContext'
+
+const NavigationRenderer = () => {
+    const navigation = useRokiiNavigation()
+    return navigation.stack.at(-1) ?? null
+}
 
 /**
  * The Rokii app entry point
@@ -16,13 +17,9 @@ const Rokii = () => {
     useWindowListeners()
 
     return (
-        <div className='h-full w-full flex flex-col'>
-            <Router hook={useHashLocation}>
-                <Route path='/' component={Home} />
-                <Route path='/settings' component={Settings} />
-                <Route path='/app/:extension/:app' component={ExtensionApp} />
-            </Router>
-        </div>
+        <Suspense fallback={null}>
+            <NavigationRenderer />
+        </Suspense>
     )
 }
 
