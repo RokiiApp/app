@@ -11,10 +11,13 @@ export const getInstalledApps = async () => {
 
   const apps: Record<string, AppEntry> = {}
 
-  for (let i = 0; i < lines.length; i += 2) {
+  const totalApps = Math.floor(lines.length / 2)
+
+  const appEntries = await Promise.all(Array.from({ length: totalApps }, async (_, index) => {
+    const i = index * 2
     const name = lines[i] as string
     const id = lines[i + 1] as string
-    if (!name || !id) continue
+    if (!name || !id) return undefined
 
     let icon: string | undefined
     try {
@@ -23,7 +26,11 @@ export const getInstalledApps = async () => {
       icon = undefined
     }
 
-    apps[name] = { name, id, icon }
+    return { name, id, icon } satisfies AppEntry
+  }))
+
+  for (const app of appEntries) {
+    if (app) apps[app.name] = app
   }
 
   return apps;

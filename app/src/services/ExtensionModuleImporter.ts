@@ -36,6 +36,7 @@ const ExtensionModuleImporter = {
         `[ExtensionModuleImporter] - Error loading plugin: ${extensionName}`,
         error
       );
+      
       return null;
     }
   },

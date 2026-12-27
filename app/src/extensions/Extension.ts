@@ -22,7 +22,7 @@ export class Extension implements ExtensionModule {
   onMessage;
   apps;
 
-  constructor(module: any) {
+  constructor(module: unknown) {
     // TODO - check if the module is a valid extension (use ZOD?)
 
     if (!this.isValidExtension(module)) {
