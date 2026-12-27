@@ -84,4 +84,4 @@ and the [example core extensions](./app/src/extensions/core/).
 
 ## ⚖️ License
 
-MIT © 2024 David Jiménez
+MIT © 2027 David Jiménez
