@@ -7,7 +7,7 @@ type ExtensionSettingId = string
 export type StoredExtensionSettings = Record<ExtensionSettingId, StoredSetting>
 type Settings = Record<ExtensionName, StoredExtensionSettings>
 
-export type StoredSetting<T = any> = {
+export type StoredSetting<T = unknown> = {
     id: ExtensionSettingId
     label: string
     description?: string

@@ -103,9 +103,9 @@ export class ExtensionContextProvider {
   /**
    * Maps the settings from the store to the settings object that is provided to the plugin
    */
-  private getExtensionSettings() {
+  private getExtensionSettings(): Record<string, unknown> {
     const savedSettings = useExtensionSettings.getState().getAllFromExtension(this.extensionName)
-    const settingsResult: Record<string, any> = {}
+    const settingsResult: Record<string, unknown> = {}
 
     for (const setting of Object.values(savedSettings)) {
       settingsResult[setting.id] = setting.value

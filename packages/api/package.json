@@ -5,7 +5,15 @@
   "description": "Utils and Types for Rokii Plugin Developers",
   "author": "David Jiménez <dubisdev@gmail.com> (https://dubis.dev)",
   "main": "dist/index.js",
+  "module": "dist/index.js",
   "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "homepage": "https://api.rokii.app/",
   "repository": {
     "type": "git",

@@ -73,11 +73,14 @@ export class Extension implements ExtensionModule {
     return userSettings
   }
 
-  private isValidExtension(module: any): module is ExtensionModule {
+  private isValidExtension(module: unknown): module is ExtensionModule {
     if (!module) return false
-    const hasIcon = typeof module.icon === 'string'
-    const hasName = typeof module.name === 'string'
-    const hasRunFunction = typeof module.run === 'function'
+    if (typeof module !== 'object') return false
+
+    const hasIcon = 'icon' in module && typeof module.icon === 'string'
+    const hasName = 'name' in module && typeof module.name === 'string'
+    const hasRunFunction = 'run' in module && typeof module.run === 'function'
+    
     return hasIcon && hasName && hasRunFunction
   }
 

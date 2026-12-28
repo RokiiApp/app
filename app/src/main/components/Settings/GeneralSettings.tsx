@@ -3,8 +3,9 @@ import Hotkey from './input-components/Hotkey'
 import { InputComponentFabric } from './input-components/InputComponentFabric'
 import { useRokiiSettings } from '@/stores/rokii-settings'
 import { useShallow } from 'zustand/react/shallow'
+import type { RokiiSettingsSchema } from '@/stores/rokii-settings/RokiiSettingsSchema'
 
-function isRokiiSetting<T extends string>(settingName: string, settings: Record<T, any>): settingName is keyof Record<T, any> {
+function isRokiiSetting(settingName: string, settings: RokiiSettingsSchema): settingName is keyof RokiiSettingsSchema {
     return settingName in settings
 }
 
@@ -28,7 +29,10 @@ function GeneralSettings() {
 
                     return <InputComponentFabric
                         key={id} setting={setting}
-                        onChange={(value) => setSetting(id, { ...setting, value })}
+                        onChange={(value) => {
+                            if (typeof value !== "string" && typeof value !== "boolean") return
+                            setSetting(id, { ...setting, value })
+                        }}
                     />
 
                 })

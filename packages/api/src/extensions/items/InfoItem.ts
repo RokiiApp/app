@@ -1,4 +1,4 @@
-import { ItemTypes } from "."
+import { ItemTypes } from "./ItemTypes"
 import { Item, type ItemParams } from "./Item"
 
 export class InfoItem extends Item {
@@ -9,4 +9,4 @@ export class InfoItem extends Item {
     }
 }
 
-export type InfoItemParams = {} & ItemParams
+export type InfoItemParams = ItemParams

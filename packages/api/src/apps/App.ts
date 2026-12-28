@@ -1,5 +1,5 @@
-import { AppContext } from "..";
 import type { ReactNode } from "react";
+import type { AppContext } from "../extensions/AppContext";
 
 export type AppProps = {
     previousTerm: string

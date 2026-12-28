@@ -3,36 +3,47 @@ import NumberInput from "./NumberInput"
 import BooleanInput from "./BooleanInput"
 import { SelectInput } from "./SelectInput"
 import { StoredSetting } from "@/stores/ExtensionSettingsStore"
-import { InputComponent } from "./InputComponent"
 
-type InputFabricProps<T = any> = {
-    setting: StoredSetting<T>
-    onChange: (value: T) => void
-}
+type SettingValue = string | number | boolean
 
-const ComponentTypes = {
-    string: StringInput,
-    number: NumberInput,
-    boolean: BooleanInput
-} as const;
-
-const isValidComponentType = (type: string): type is keyof typeof ComponentTypes => {
-    return type in ComponentTypes
+type InputFabricProps = {
+    setting: StoredSetting<unknown>
+    onChange: (value: SettingValue) => void
 }
 
 export function InputComponentFabric({ setting, onChange }: InputFabricProps) {
     const { value, options } = setting
 
-    if (options) {
-        return <SelectInput setting={setting} onChange={onChange} />
+    if (options && typeof value === "string") {
+        const stringSetting: StoredSetting<string> = { ...setting, value }
+        return <SelectInput
+            setting={stringSetting}
+            onChange={(nextValue) => onChange(nextValue)}
+        />
     }
 
-    const componentType = typeof value
+    if (typeof value === "string") {
+        const stringSetting: StoredSetting<string> = { ...setting, value }
+        return <StringInput
+            setting={stringSetting}
+            onChange={(nextValue) => onChange(nextValue)}
+        />
+    }
 
-    if (isValidComponentType(componentType)) {
-        const GenericInput = ComponentTypes[componentType] as InputComponent<any>
+    if (typeof value === "number") {
+        const numberSetting: StoredSetting<number> = { ...setting, value }
+        return <NumberInput
+            setting={numberSetting}
+            onChange={(nextValue) => onChange(nextValue)}
+        />
+    }
 
-        return <GenericInput setting={setting} onChange={onChange} />
+    if (typeof value === "boolean") {
+        const booleanSetting: StoredSetting<boolean> = { ...setting, value }
+        return <BooleanInput
+            setting={booleanSetting}
+            onChange={(nextValue) => onChange(nextValue)}
+        />
     }
 
     return null

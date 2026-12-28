@@ -1,5 +1,7 @@
-import type { Setting } from ".."
-import type { ExtensionContext, App } from ".."
+import type { App } from "../apps/App"
+import type { Setting } from "../settings/Setting"
+import type { ExtensionContext } from "./ExtensionContext"
+
 export interface ExtensionModule {
     /**
      * A base64 encoded string of the icon for the extension.
@@ -33,14 +35,14 @@ export interface ExtensionModule {
      * For long running tasks, use {@link initializeAsync} instead.
      * 
      */
-    initialize?: (settings: Record<string, any>) => void
+    initialize?: (settings: Record<string, unknown>) => void
 
     /**
      * 
      * @param callback The function you can use to send data to the {@link onMessage} method.
      * @param settings The user settings for the extension.
      */
-    initializeAsync?: (callback: (data: unknown) => void, settings: Record<string, any>) => Promise<void>
+    initializeAsync?: (callback: (data: unknown) => void, settings: Record<string, unknown>) => Promise<void>
 
     /**
      * This method will be called when the initializeAsync method calls the callback.

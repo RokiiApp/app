@@ -1,5 +1,4 @@
-import type { ScriptItem, AppItem } from "."
-import { ItemTypes } from "."
+import { ItemTypes } from "./ItemTypes"
 
 /**
  * An item is a piece of information that can have an action associated with it.

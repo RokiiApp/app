@@ -1,5 +1,7 @@
-import type { ExtensionModule, ItemParams } from ".."
-import { Item, ItemTypes } from "."
+import type { ExtensionModule } from "../ExtensionModule"
+import type { ItemParams } from "./Item"
+import { Item } from "./Item"
+import { ItemTypes } from "./ItemTypes"
 
 export class AppItem extends Item {
     readonly type = ItemTypes.APP

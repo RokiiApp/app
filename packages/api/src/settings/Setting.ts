@@ -1,6 +1,4 @@
-export type SettingType = "string" | "number" | "boolean" | "select"
-
-export type Setting<T = any> = {
+export type Setting<T = unknown> = {
     id: string
     label: string
     description?: string
