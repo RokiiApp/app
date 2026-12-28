@@ -4,6 +4,8 @@ import { getNPMPlugins } from './getNpmPlugins'
 import { getInstalledPlugins } from './getInstalledPlugins'
 import getDebuggingPlugins from './getDebuggingPlugins'
 import { PLUGINS_BLACKLIST } from '../constants'
+import { ROKII_API_VERSION } from '@rokii/api'
+import { isApiVersionSupported } from '@/utils/extensions/apiCompatibility'
 
 export const getPlugins = async (): Promise<ExtensionInfo[]> => {
   const [available, installed, debuggingExtensionNames] = await Promise.all([
@@ -15,11 +17,13 @@ export const getPlugins = async (): Promise<ExtensionInfo[]> => {
   const objInfo: Record<string, ExtensionInfo> = {}
 
   // To ensure offline support, we first add the installed info
-  for (let { name, installedVersion } of installed) {
+  for (let { name, installedVersion, minimumApiVersion } of installed) {
     objInfo[name] = {
       name,
       description: "",
       lastVersion: installedVersion,
+      minimumApiVersion,
+      isSupported: isApiVersionSupported(ROKII_API_VERSION, minimumApiVersion),
       isDebugging: false,
       isInstalled: true,
       installedVersion,
@@ -28,7 +32,7 @@ export const getPlugins = async (): Promise<ExtensionInfo[]> => {
   }
 
 
-  for (let { name, description, lastVersion } of available) {
+  for (let { name, description, lastVersion, minimumApiVersion } of available) {
     // If there is an installed version, we overwritte the current info
     const extensionInstalledInfo = objInfo[name]
     if (extensionInstalledInfo) {
@@ -36,7 +40,14 @@ export const getPlugins = async (): Promise<ExtensionInfo[]> => {
         ...extensionInstalledInfo,
         description,
         lastVersion,
-        updateAvailable: compareVersions(lastVersion, extensionInstalledInfo.installedVersion!)
+        minimumApiVersion,
+        isSupported: isApiVersionSupported(
+          ROKII_API_VERSION,
+          minimumApiVersion
+        ),
+        updateAvailable:
+          isApiVersionSupported(ROKII_API_VERSION, minimumApiVersion)
+          && compareVersions(lastVersion, extensionInstalledInfo.installedVersion!)
       }
 
     }
@@ -45,6 +56,8 @@ export const getPlugins = async (): Promise<ExtensionInfo[]> => {
       objInfo[name] = {
         name,
         description,
+        minimumApiVersion,
+        isSupported: isApiVersionSupported(ROKII_API_VERSION, minimumApiVersion),
         isInstalled: false,
         installedVersion: null,
         lastVersion,
@@ -62,6 +75,8 @@ export const getPlugins = async (): Promise<ExtensionInfo[]> => {
     name,
     description: '',
     lastVersion: 'dev',
+    minimumApiVersion: null,
+    isSupported: true,
     installedVersion: 'dev',
     isDebugging: true,
     isInstalled: false,

@@ -1,4 +1,4 @@
-import { InfoItem, ScriptItem, ExtensionModule } from '@rokii/api'
+import { InfoItem, ScriptItem, ExtensionModule, ROKII_API_VERSION } from '@rokii/api'
 import type { AppEntry } from './types'
 import icon from '../icon.png'
 import { invoke } from '@tauri-apps/api/core'
@@ -51,6 +51,7 @@ const initializeAsync = async () => {
 }
 
 const AppsExplorerExtension: ExtensionModule = {
+  minimumApiVersion: ROKII_API_VERSION,
   name: 'Apps',
   run,
   icon,

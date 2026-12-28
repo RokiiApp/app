@@ -20,3 +20,6 @@ export const version = (plugin: ExtensionInfo) =>
   plugin.updateAvailable
     ? `${plugin.installedVersion ?? ''} → ${plugin.lastVersion}`
     : plugin.lastVersion
+
+export const description = (plugin: ExtensionInfo) =>
+  plugin.description.trim() || version(plugin)

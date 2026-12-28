@@ -2,7 +2,15 @@ import type { App } from "../apps/App"
 import type { Setting } from "../settings/Setting"
 import type { ExtensionContext } from "./ExtensionContext"
 
+export const ROKII_API_VERSION = "0.8.2"
+
 export interface ExtensionModule {
+    /**
+     * The minimum @rokii/api version supported by this extension.
+     * Extensions without this field cannot be loaded safely.
+     */
+    minimumApiVersion: string
+
     /**
      * A base64 encoded string of the icon for the extension.
      * 

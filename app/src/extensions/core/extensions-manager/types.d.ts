@@ -2,6 +2,8 @@ export type ExtensionInfo = {
   name: string;
   description: string;
   lastVersion: string;
+  minimumApiVersion: string | null;
+  isSupported: boolean;
   
   isDebugging: boolean;
 
@@ -43,6 +45,7 @@ export type Flags = {
 }
 
 export type Package = {
+  [key: string]: unknown;
   name:        string;
   scope:       string;
   version:     string;

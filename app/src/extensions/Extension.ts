@@ -1,6 +1,7 @@
 import { ensureIcon } from '@/entities/Icon';
 import { StoredExtensionSettings } from '@/stores/ExtensionSettingsStore';
-import { ExtensionModule } from '@rokii/api'
+import { ROKII_API_VERSION, ExtensionModule } from '@rokii/api'
+import { isApiVersionSupported } from '@/utils/extensions/apiCompatibility'
 
 /**
  * The native Extension class extends the ExtensionModule interface and provides a class-based implementation of the interface.
@@ -15,6 +16,7 @@ import { ExtensionModule } from '@rokii/api'
 export class Extension implements ExtensionModule {
   icon;
   name;
+  minimumApiVersion: string;
   run;
   settings;
   initialize;
@@ -29,8 +31,16 @@ export class Extension implements ExtensionModule {
       throw new Error('Invalid extension module')
     }
 
+    const minimumApiVersion = module.minimumApiVersion
+    if (!isApiVersionSupported(ROKII_API_VERSION, minimumApiVersion)) {
+      throw new Error(
+        `Unsupported extension: ${module.name} requires API ${minimumApiVersion}`
+      )
+    }
+
     this.icon = ensureIcon(module.icon)
     this.name = module.name
+    this.minimumApiVersion = module.minimumApiVersion
     this.run = module.run
     this.settings = module.settings
     this.initialize = module.initialize
@@ -80,8 +90,10 @@ export class Extension implements ExtensionModule {
     const hasIcon = 'icon' in module && typeof module.icon === 'string'
     const hasName = 'name' in module && typeof module.name === 'string'
     const hasRunFunction = 'run' in module && typeof module.run === 'function'
+    const hasMinimumApiVersion = 'minimumApiVersion' in module
+      && typeof module.minimumApiVersion === 'string'
     
-    return hasIcon && hasName && hasRunFunction
+    return hasIcon && hasName && hasRunFunction && hasMinimumApiVersion
   }
 
   /**
