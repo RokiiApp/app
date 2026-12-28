@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import styles from './styles.module.css'
 
+export { ListItem } from '../ListItem'
+export type { ListItemProps } from '../ListItem'
+
 export const LIST_LAYOUT_EVENTS = {
   clearInput: 'clear-input',
   showTerm: 'show-term',
@@ -29,7 +32,6 @@ export interface ListProps {
   searchText?: string
   onSearchTextChange?: (text: string) => void
   hideSearchBar?: boolean
-  hideSearchbar?: boolean
   autocompleteText?: string
   onBack?: () => void
   canGoBack?: boolean
@@ -44,7 +46,6 @@ export const ListLayout = ({
   searchText,
   onSearchTextChange,
   hideSearchBar,
-  hideSearchbar,
   autocompleteText,
   onBack,
   canGoBack,
@@ -66,7 +67,7 @@ export const ListLayout = ({
     onSearchTextChangeRef.current?.(text)
   }
 
-  const shouldHideSearchBar = hideSearchBar || hideSearchbar
+  const shouldHideSearchBar = hideSearchBar
   const shouldShowBackButton = canGoBack === true || (canGoBack === undefined && onBack !== undefined)
 
   useEffect(() => {

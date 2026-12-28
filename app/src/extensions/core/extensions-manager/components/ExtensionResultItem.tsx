@@ -1,4 +1,5 @@
 import { ExtensionManagerItem } from '../types'
+import { ListItem } from '@rokii/ui'
 
 type ExtensionResultItemProps = {
     item: ExtensionManagerItem
@@ -11,20 +12,12 @@ export const ExtensionResultItem = ({
     isSelected,
     onRun
 }: ExtensionResultItemProps) => (
-    <button
-        type="button"
-        className={`w-full min-h-12 rounded-lg px-2 py-1.5 mb-1 text-left ${
-            isSelected ? 'bg-result-background-selected' : 'bg-result-background'
-        }`}
+    <ListItem
+        tagName="button"
+        isSelected={isSelected}
+        title={item.title}
+        subtitle={item.subtitle}
+        className="text-left cursor-pointer"
         onClick={() => onRun(item)}
-    >
-        <span className={`${isSelected ? 'text-result-title-selected' : 'text-result-title'} text-sm font-medium`}>
-            {item.title}
-        </span>
-        {item.subtitle && (
-            <span className="ml-2 text-xs text-result-subtitle">
-                {item.subtitle}
-            </span>
-        )}
-    </button>
+    />
 )

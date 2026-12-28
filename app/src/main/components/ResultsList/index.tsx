@@ -1,12 +1,11 @@
 import type { Result } from '@/entities/result/Result'
 import { memo } from 'react'
-import { ResultsList as UIResultsList } from '@rokii/ui'
+import { ListItem, ResultsList as UIResultsList } from '@rokii/ui'
 
 import { send } from '@/common/ipc'
 import { CHANNELS } from '@/common/constants/events'
 import { useAutocomplete } from '@/main/hooks/useAutocomplete'
 import { useTermFilter } from '@/main/hooks/useTermFilter'
-import ResultItem from '../ResultItem'
 import { useNavigation } from '@rokii/api'
 import { AppResult } from '@/entities/result/AppResult'
 import { useInputStore } from '@/stores/InputStore'
@@ -42,7 +41,13 @@ const ResultsList = ({
         result.onSelect(event, term, navigation)
       }}
       itemContent={(result, _index, isSelected) => (
-        <ResultItem result={result} isSelected={isSelected} />
+        <ListItem
+          isSelected={isSelected}
+          icon={result.icon}
+          title={result.title}
+          subtitle={result.subtitle}
+          extension={result.extension}
+        />
       )}
     />
   )
