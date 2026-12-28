@@ -14,7 +14,7 @@
       "import": "./dist/index.js"
     }
   },
-  "homepage": "https://rokii-docs-api.vercel.app/",
+  "homepage": "https://api.rokii.dev/",
   "repository": {
     "type": "git",
     "url": "https://github.com/rokiiapp/app.git",
