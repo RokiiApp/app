@@ -6,7 +6,7 @@
         />
 </p>
 
-<h1 align="center"><a href="https://api.rokii.app/">@rokii/api</a></h1>
+<h1 align="center"><a href="https://rokii-docs-api.vercel.app/">@rokii/api</a></h1>
 <h4 align="center">Utils and types for Rokii plugin developers</h4>
 
 <p align="center">
