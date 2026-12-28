@@ -19,7 +19,7 @@ jobs:
       is_release: ${{ steps.release.outputs.releases_created }}
 
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         id: release
 
       - name: ensure rokii is latest release
@@ -54,9 +54,6 @@ jobs:
       - name: install Rust stable
         uses: dtolnay/rust-toolchain@stable
  
-      # - uses: Swatinem/rust-cache@v2
-      #   with:
-      #     workspaces: "./app/src-tauri -> target"
 
       - name: Install app dependencies
         run: pnpm i
@@ -87,7 +84,7 @@ jobs:
       - name: Build deps and test app
         run: pnpm type-check
 
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         id: tauri_action
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

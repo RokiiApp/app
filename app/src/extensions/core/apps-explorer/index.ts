@@ -45,9 +45,6 @@ const run: ExtensionModule['run'] = async ({ term, ui, actions }) => {
   ui.displayItems(results)
 }
 
-// TODO: search the icons, and display them
-// Think about how this should be updated. Maybe an interval?
-
 const initializeAsync = async () => {
   const installedApps = await getInstalledApps()
   Object.assign(apps, installedApps)
