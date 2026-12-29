@@ -1,70 +1,33 @@
-import { Command } from '@tauri-apps/plugin-shell'
-import {
-  SHELL_COMMAND_CLOSE_EVENT,
-  SHELL_COMMAND_REQUEST_EVENT,
-  SHELL_COMMAND_RESPONSE_EVENT,
-  SHELL_COMMAND_STDERR_EVENT,
-  SHELL_COMMAND_STDOUT_EVENT,
-  type ShellCommandClose,
-  type ShellCommandRequest,
-  type ShellCommandResponse,
-  type ShellCommandStream
-} from '@rokii/api'
+import { Command, type TerminatedPayload } from '@tauri-apps/plugin-shell'
+import type { CommandOptions, CommandResult } from '@rokii/api/renderer'
 
-const ShellService = {
-  start() {
-    window.addEventListener(SHELL_COMMAND_REQUEST_EVENT, onRequest)
-  },
+/** Runs a shell command through Tauri, streaming its output line by line */
+export const runShellCommand = async (
+  command: string,
+  { cwd, env, onStdout, onStderr }: CommandOptions = {}
+): Promise<CommandResult> => {
+  let stdout = ''
+  let stderr = ''
+  // `spawn` streams the output, `execute` would only return it at the end
+  const process = Command.create('rokii-shell', ['-c', command], { cwd, env })
 
-  stop() {
-    window.removeEventListener(SHELL_COMMAND_REQUEST_EVENT, onRequest)
-  }
+  process.stdout.on('data', data => {
+    stdout += data
+    onStdout?.(data)
+  })
+
+  process.stderr.on('data', data => {
+    stderr += data
+    onStderr?.(data)
+  })
+
+  const closed = new Promise<TerminatedPayload>((resolve, reject) => {
+    process.on('close', resolve)
+    process.on('error', error => reject(new Error(error)))
+  })
+
+  await process.spawn()
+  const { code, signal } = await closed
+
+  return { code, signal, stdout, stderr }
 }
-
-const onRequest = async (event: Event) => {
-  const request = (event as CustomEvent<ShellCommandRequest>).detail
-  const command = Command.create(request.command, [], request.spawnOptions)
-
-  command.stdout.on('data', data => {
-    window.dispatchEvent(new CustomEvent<ShellCommandStream>(
-      SHELL_COMMAND_STDOUT_EVENT,
-      { detail: { id: request.id, data } }
-    ))
-  })
-
-  command.stderr.on('data', data => {
-    window.dispatchEvent(new CustomEvent<ShellCommandStream>(
-      SHELL_COMMAND_STDERR_EVENT,
-      { detail: { id: request.id, data } }
-    ))
-  })
-
-  command.on('close', payload => {
-    window.dispatchEvent(new CustomEvent<ShellCommandClose>(
-      SHELL_COMMAND_CLOSE_EVENT,
-      { detail: { id: request.id, payload } }
-    ))
-  })
-
-  try {
-    const result = await command.execute()
-    window.dispatchEvent(new CustomEvent<ShellCommandResponse>(
-      SHELL_COMMAND_RESPONSE_EVENT,
-      { detail: { id: request.id, result } }
-    ))
-  } catch (error) {
-    window.dispatchEvent(new CustomEvent<ShellCommandResponse>(
-      SHELL_COMMAND_RESPONSE_EVENT,
-      {
-        detail: {
-          id: request.id,
-          error: error instanceof Error ? error.message : String(error)
-        }
-      }
-    ))
-  }
-}
-
-Object.freeze(ShellService)
-
-export { ShellService }

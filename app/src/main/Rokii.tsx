@@ -1,30 +1,32 @@
-import { memo, Suspense } from 'react'
-
-import { useGlobalSettings } from '@/main/hooks/useGlobalSettings'
+import { Route, Switch } from 'wouter'
+import { ExtensionsPage } from '@/routes/extensions/ExtensionsPage'
+import { SettingsPage } from '@/routes/settings/SettingsPage'
+import { useNavigationStore } from '@/stores/NavigationStore'
+import { ExtensionApp } from './components/ExtensionApp'
+import { Home } from './components/Home'
+import { useEscapeKey } from './hooks/useEscapeKey'
+import { useGlobalSettings } from './hooks/useGlobalSettings'
+import { useHomeResults } from './hooks/useHomeResults'
 import { useWindowListeners } from './hooks/useWindowListeners'
-import { useSearchBarEventsSubscription } from './hooks/useSearchBarEventsSubscription'
-import { useRokiiNavigation } from './context/NavigationContext'
 
-const NavigationRenderer = () => {
-    const navigation = useRokiiNavigation()
-    return navigation.stack.at(-1) ?? null
+/** The visible plugin app, or the home list */
+const HomeRoute = () => {
+  const app = useNavigationStore(s => s.stack.at(-1))
+  return app ? <ExtensionApp {...app} /> : <Home />
 }
 
-/**
- * The Rokii app entry point
- */
-const Rokii = () => {
-    useGlobalSettings()
-    useWindowListeners()
-    useSearchBarEventsSubscription()
+/** The Rokii app entry point */
+export const Rokii = () => {
+  useGlobalSettings()
+  useWindowListeners()
+  useEscapeKey()
+  useHomeResults()
 
-    return (
-        <Suspense fallback={null}>
-            <NavigationRenderer />
-        </Suspense>
-    )
+  return (
+    <Switch>
+      <Route path="/settings"><SettingsPage /></Route>
+      <Route path="/extensions"><ExtensionsPage /></Route>
+      <Route><HomeRoute /></Route>
+    </Switch>
+  )
 }
-
-const memoizedRokii = memo(Rokii)
-
-export { memoizedRokii as Rokii }

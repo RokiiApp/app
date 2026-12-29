@@ -4,6 +4,7 @@
 mod services;
 mod toggle_window_visibility;
 mod linux_session;
+mod plugin_runtime;
 
 use tauri_plugin_autostart::MacosLauncher;
 
@@ -15,6 +16,7 @@ use crate::services::open_devtools::open_devtools;
 use tauri::{generate_handler, Emitter, Manager};
 use toggle_window_visibility::toggle_window_visibility;
 use linux_session::get_linux_session_type;
+use plugin_runtime::{PluginRuntimeState, plugin_runtime_request, plugin_runtime_answer, plugin_runtime_read_file};
 
 #[derive(Clone, serde::Serialize)]
 struct Payload {
@@ -27,6 +29,7 @@ fn main() {
 
     tauri::Builder::default()
         .setup(move |app| {
+            app.manage(PluginRuntimeState::new(app.handle().clone()));
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
                 let _ = window.center();
@@ -73,7 +76,10 @@ fn main() {
             get_installed_apps,
             get_file_icon,
             open_app_by_id,
-            open_devtools
+            open_devtools,
+            plugin_runtime_request,
+            plugin_runtime_answer,
+            plugin_runtime_read_file
         ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");

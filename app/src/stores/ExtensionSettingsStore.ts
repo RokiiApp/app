@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import type { Setting } from '@rokii/api/manifest'
 
 type ExtensionName = string
 type ExtensionSettingId = string
@@ -82,3 +83,20 @@ export const useExtensionSettings = create<SettingsStore>()(
         { name: "extension-settings" }
     )
 )
+
+/**
+ * Merges saved extension settings with the manifest defaults.
+ * Returns a complete map containing every declared setting.
+ */
+export const consolidateSettings = (
+    definitions: Record<string, Setting>,
+    savedSettings: StoredExtensionSettings
+): StoredExtensionSettings =>
+    Object.fromEntries(Object.values(definitions).map(({ id, label, description, options, defaultValue }) => {
+        const savedValue = savedSettings[id]?.value
+        return [id, { id, label, description, options, value: savedValue !== undefined ? savedValue : defaultValue }]
+    }))
+
+/** Plain `{ settingId: value }` map, the shape plugins receive everywhere */
+export const settingValues = (settings: StoredExtensionSettings): Record<string, unknown> =>
+    Object.fromEntries(Object.values(settings).map(setting => [setting.id, setting.value]))

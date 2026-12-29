@@ -1,0 +1,10 @@
+/** Everything here works the same in workers and apps */
+export { apps } from './apps'
+export { clipboard } from './clipboard'
+export { launcher } from './launcher'
+export { settings } from './settings'
+export { shell } from './shell'
+export { system } from './system'
+export { toast } from './toast'
+export type { CapabilityName, Protocol } from '../shared/protocol'
+export type { CommandOptions, CommandOutput, CommandResult, CommandSpawnOptions, ToastInput, ToastOptions } from '../shared/types'

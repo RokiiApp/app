@@ -1,14 +1,9 @@
-import type { ExtensionModule } from '@rokii/api'
-import AppsExplorerExtension from './apps-explorer'
-import ExtensionsManagerExtension from './extensions-manager'
-import RokiiExtension from './rokii'
+/** Names under which Rokii's own results are listed. Plugins cannot take them */
+export const CORE_SOURCES = {
+  rokii: 'Rokii',
+  apps: 'Apps',
+  extensions: 'Extensions'
+} as const
 
-const coreExtensions: Record<string, ExtensionModule> = {
-  RokiiExtension,
-  AppsExplorerExtension,
-  ExtensionsManagerExtension
-}
-
-Object.freeze(coreExtensions)
-
-export { coreExtensions }
+export { rokiiActions } from './rokii'
+export { extensionsActions } from './extensions'

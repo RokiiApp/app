@@ -1,0 +1,49 @@
+/** The `rokii` field of the package.json of a plugin */
+
+/** Version of the plugin API described by this package */
+export const API_VERSION = '0.9.0'
+
+export type Setting<T = unknown> = {
+  id: string
+  label: string
+  description?: string
+  defaultValue: T
+  /** Turns a text setting into a select */
+  options?: { value: string, label: string }[]
+}
+
+/** An app declared in the manifest of a plugin */
+export type PluginAppManifest = {
+  /** Unique app ID within this plugin */
+  id: string
+  /**
+   * Relative path to the built app module (e.g. "./dist/my-app.js").
+   * The module default export must be the result of `defineApp()`.
+   */
+  path: string
+  /** Display title for the launcher entry. Defaults to the id. */
+  title?: string
+  subtitle?: string
+  keywords?: string[]
+  autocomplete?: string
+  /** Overrides the plugin icon for this app */
+  icon?: string
+  /**
+   * Set to false to leave the app out of the launcher. The plugin can still
+   * open it, for example with an item displayed by its worker.
+   * Defaults to true.
+   */
+  indexed?: boolean
+}
+
+export type PluginManifest = {
+  minimumApiVersion: string
+  icon?: string
+  /**
+   * Relative path to the built Bun worker module (e.g. "./dist/worker.js").
+   * Optional for plugins that only provide apps.
+   */
+  worker?: string
+  apps?: PluginAppManifest[]
+  settings?: Record<string, Setting>
+}

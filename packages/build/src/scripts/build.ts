@@ -1,26 +1,32 @@
-import { build } from "vite"
-import { loadRokiiConfig, mergeViteConfig } from '../config.js'
+import fs from 'node:fs'
+import url from 'node:url'
+import { build } from 'vite'
+import { createEntryConfig, loadRokiiConfig, mergeViteConfig } from '../config.js'
+import { getPluginEntries, type PluginEntry } from '../entries.js'
+
+const {
+  default: pkgJson
+} = await import(url.pathToFileURL('package.json').href, { with: { type: 'json' } })
+
+const entries = getPluginEntries(pkgJson.rokii)
 
 console.log('⌛ Creating bundle...')
 
 const config = await loadRokiiConfig('build')
 
-await build(mergeViteConfig({
-  root: process.cwd(),
-  build: {
-    minify: "esbuild",
-    lib: {
-      entry: './src/index',
-      formats: ['es'],
-      fileName: "index"
-    },
-    target: "esnext",
-    outDir: "dist",
-    emptyOutDir: true
+// One self-contained bundle per entry
+const buildEntry = async (entry: PluginEntry) => {
+  console.log(`  → Building ${entry.kind} (${entry.source} → dist/${entry.fileName}.js)`)
+  await build(mergeViteConfig(createEntryConfig(entry, { minify: true }), config))
+}
+
+try {
+  fs.rmSync('dist', { recursive: true, force: true })
+  for (const entry of entries) {
+    await buildEntry(entry)
   }
-}, config)).then(() => {
   console.log('✅ Build finished')
-}).catch((err) => {
+} catch (err) {
   console.error(err)
   process.exit(1)
-})
+}

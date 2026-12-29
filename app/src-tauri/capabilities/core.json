@@ -7,7 +7,7 @@
     "main"
   ],
   "platforms": [
-    "windows", "linux"
+    "linux"
   ],
   "permissions": [
     {
@@ -58,7 +58,38 @@
     "process:allow-exit",
     "process:allow-restart",
     "clipboard-manager:allow-write-text",
-    "shell:allow-execute",
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "rokii-shell",
+          "cmd": "sh",
+          "args": [
+            "-c",
+            {
+              "validator": ".*",
+              "raw": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "identifier": "shell:allow-spawn",
+      "allow": [
+        {
+          "name": "rokii-shell",
+          "cmd": "sh",
+          "args": [
+            "-c",
+            {
+              "validator": ".*",
+              "raw": true
+            }
+          ]
+        }
+      ]
+    },
     "shell:allow-open",
     {
       "identifier": "fs:scope",

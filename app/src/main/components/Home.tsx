@@ -1,35 +1,50 @@
-import { memo } from 'react'
-import { useGlobalResultsStore } from '@/stores/GlobalResultsStore'
-
-import { ResultsList } from '@/main/components/ResultsList'
-import { ListLayout } from '@rokii/ui'
-import { useInputStore } from '@/stores/InputStore'
+import { useMemo } from 'react'
+import { ListItem, ListLayout, ResultsList, setSearchTerm } from '@rokii/ui'
+import { matchesTerm, selectResult } from '@/entities/result'
 import { useAutocomplete } from '@/main/hooks/useAutocomplete'
-import { useRokiiNavigation } from '@/main/context/NavigationContext'
+import { useGlobalResultsStore } from '@/stores/GlobalResultsStore'
+import { useInputStore } from '@/stores/InputStore'
 import { useRokiiSettings } from '@/stores/rokii-settings'
 
-const Home = () => {
-  const results = useGlobalResultsStore((s) => s.actions)
-  const term = useInputStore((state) => state.term)
-  const updateTerm = useInputStore((state) => state.updateTerm)
-  const { value: autocompleteText } = useAutocomplete()
-  const navigation = useRokiiNavigation()
-  const selectOnShow = useRokiiSettings((state) => state.selectOnShow)
+export const Home = () => {
+  const actions = useGlobalResultsStore(s => s.actions)
+  const term = useInputStore(s => s.term)
+  const updateTerm = useInputStore(s => s.updateTerm)
+  const clearTerm = useInputStore(s => s.clearTerm)
+  const selectOnShow = useRokiiSettings(s => s.selectOnShow)
+  const { value: autocompleteText, requestAutocomplete } = useAutocomplete()
+
+  const results = useMemo(() => actions.filter(result => matchesTerm(result, term)), [actions, term])
 
   return (
     <ListLayout
       searchText={term}
       onSearchTextChange={updateTerm}
       autocompleteText={autocompleteText}
-      canGoBack={navigation.stack.length > 1}
-      onBack={navigation.stack.length > 1 ? navigation.pop : undefined}
       selectOnShow={selectOnShow.value}
     >
-      <ResultsList items={results} />
+      <ResultsList
+        items={results}
+        getItemKey={(result) => result.id}
+        onAutocomplete={(result) => setSearchTerm(result.autocomplete)}
+        onSelectionChange={(result) => {
+          if (result) requestAutocomplete(result.autocomplete)
+        }}
+        onSelect={(result, _index, event) => {
+          // Opening a view leaves the home list: start over when coming back
+          if (result.app || result.page) clearTerm()
+          void selectResult(result, event, term)
+        }}
+        itemContent={(result, _index, isSelected) => (
+          <ListItem
+            isSelected={isSelected}
+            icon={result.icon}
+            title={result.title}
+            subtitle={result.subtitle}
+            extension={result.extension}
+          />
+        )}
+      />
     </ListLayout>
   )
 }
-
-const memoizedHome = memo(Home)
-
-export { memoizedHome as Home }

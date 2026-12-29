@@ -1,22 +1,30 @@
-import { memo } from 'react'
-import { useApp } from '../hooks/useApp'
+import { useEffect, useRef } from 'react'
+import { pluginRepository } from '@/services/plugins/repository'
+import type { OpenApp } from '@/stores/NavigationStore'
 
-type ExtensionAppProps = {
-  extensionName: string
-  appId: string
-  previousTerm: string
+/** Renders an app of a plugin */
+export const ExtensionApp = ({ extensionName, appId, previousTerm, props }: OpenApp) => {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    let cleanup: (() => void) | undefined
+
+    const load = async () => {
+      const render = await pluginRepository.get(extensionName)?.getApp(appId)
+      if (cancelled || !containerRef.current) return
+      cleanup = render?.(containerRef.current, { term: previousTerm, props: { ...props } })
+    }
+
+    void load().catch(error => {
+      console.error(`Failed to load app: ${extensionName}/${appId}`, error)
+    })
+
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
+  }, [extensionName, appId, previousTerm, props])
+
+  return <div ref={containerRef} />
 }
-
-const ExtensionApp = ({ extensionName, appId, previousTerm }: ExtensionAppProps) => {
-  const { context, extensionApp } = useApp(previousTerm, extensionName, appId)
-
-  if (extensionApp) {
-    return extensionApp.render(context, { previousTerm })
-  }
-
-  return null
-}
-
-const memoizedExtensionApp = memo(ExtensionApp)
-
-export { memoizedExtensionApp as ExtensionApp }

@@ -1,22 +1,25 @@
-import { useAutocompleteStore } from '@/stores/AutocompleteStore'
-import { getAutocompleteValue } from '../utils/getAutocompleteValue'
+import escapeStringRegexp from 'escape-string-regexp'
+import { useCallback, useState } from 'react'
 import { useInputStore } from '@/stores/InputStore'
-import { useCallback } from 'react'
 
 /**
- * Hook to control the autocomplete feature.
- * When an autocomplete is requested, calculates the term
- * that matches the suggestion and updates the value.
+ * The suggestion to show behind the term, if it starts with it.
+ * The case of the term is kept, to avoid overlapping the input text.
  */
+const getAutocompleteValue = (suggestion: string, term: string): string => {
+  if (term === '') return ''
+
+  const regexp = new RegExp(`^${escapeStringRegexp(term)}`, 'i')
+  return regexp.test(suggestion) ? suggestion.replace(regexp, term) : ''
+}
+
 export const useAutocomplete = () => {
   const term = useInputStore(s => s.term)
-  const value = useAutocompleteStore(s => s.value)
-  const updateValue = useAutocompleteStore(s => s.updateValue)
+  const [value, setValue] = useState('')
 
-  const requestAutocomplete = useCallback((autocompleteSuggestion: string) => {
-    const result = getAutocompleteValue(autocompleteSuggestion, term)
-    updateValue(result)
-  }, [term, updateValue])
+  const requestAutocomplete = useCallback((suggestion: string) => {
+    setValue(getAutocompleteValue(suggestion, term))
+  }, [term])
 
   return { value, requestAutocomplete }
 }

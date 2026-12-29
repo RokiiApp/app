@@ -1,74 +1,45 @@
 import { create } from 'zustand'
-import type { StateCreator } from 'zustand'
-import type { ActionsMap, ResultsStore } from '@/entities/ResultsStore'
-import { ResultCreator } from '@/entities/ResultCreator'
+import type { Item } from '@/common/item'
+import { toResult, type Result } from '@/entities/result'
+import { pluginRepository } from '@/services/plugins/repository'
 
-const createActionsArray = (actionsMap: ActionsMap) => {
-  const actions = [...actionsMap.values()]
-  actions.sort((a, b) => a.order < b.order ? -1 : 1)
-  return actions
+type ResultsStore = {
+  actionsMap: Map<string, Result>
+  /** The results of the home list, sorted */
+  actions: Result[]
+  addActions: (items: Item[], extensionName: string) => void
+  removeAction: (id: string) => void
+  removeActionsFromExtension: (extensionName: string) => void
+  removeAllActions: () => void
 }
 
-const ResultsStateCreator: StateCreator<ResultsStore> = (set) => ({
+const withActions = (actionsMap: Map<string, Result>) => ({
+  actionsMap,
+  actions: [...actionsMap.values()].sort((a, b) => a.order < b.order ? -1 : 1)
+})
+
+export const useGlobalResultsStore = create<ResultsStore>((set) => ({
   actionsMap: new Map(),
   actions: [],
 
-  addActions: (actions, extensionName) => {
-    const actionResults = actions.map((action) => {
-      const newResult = ResultCreator.create(action, extensionName)
-      return [newResult.id, newResult] as const
-    })
+  addActions: (items, extensionName) => {
+    const icon = pluginRepository.get(extensionName)?.icon
+    const results = items.map(item => toResult(item, extensionName, icon))
 
-    set(({ actionsMap: oldActionsMap }) => {
-      const actionsMap = new Map([...oldActionsMap, ...actionResults])
-      const actions = createActionsArray(actionsMap)
-
-      return { actionsMap, actions }
-    })
+    set(({ actionsMap }) => withActions(new Map([
+      ...actionsMap,
+      ...results.map(result => [result.id, result] as const)
+    ])))
   },
 
-  updateAction: (id, newAction) => {
-    set(({ actionsMap: oldActionsMap }) => {
-      const actionsMap = new Map(oldActionsMap)
-      const oldAction = actionsMap.get(id)
-      if (!oldAction) return {}
+  removeAction: (id) => set(({ actionsMap }) => {
+    const remaining = new Map(actionsMap)
+    remaining.delete(id)
+    return withActions(remaining)
+  }),
 
-      const updatedAction = oldAction.update(newAction)
-      actionsMap.set(updatedAction.id, updatedAction)
+  removeActionsFromExtension: (extensionName) => set(({ actionsMap }) =>
+    withActions(new Map([...actionsMap].filter(([, result]) => result.extension !== extensionName)))),
 
-      const actions = createActionsArray(actionsMap)
-      return { actionsMap, actions }
-    })
-  },
-
-  removeAction: (id) => {
-    set(({ actionsMap: oldActionsMap }) => {
-      const actionsMap = new Map(oldActionsMap)
-      actionsMap.delete(id)
-
-      const actions = createActionsArray(actionsMap)
-      return { actionsMap, actions }
-    })
-  },
-
-  removeActionsFromExtension: (extensionName) => {
-    set(({ actionsMap: oldActionsMap }) => {
-      const actionsMap = new Map(oldActionsMap)
-
-      for (const [id, action] of actionsMap) {
-        if (action.extension === extensionName) {
-          actionsMap.delete(id)
-        }
-      }
-
-      const actions = createActionsArray(actionsMap)
-      return { actionsMap, actions }
-    })
-  },
-
-  removeAllActions: () => {
-    set({ actions: [], actionsMap: new Map() })
-  }
-})
-
-export const useGlobalResultsStore = create(ResultsStateCreator)
+  removeAllActions: () => set(withActions(new Map()))
+}))

@@ -4,14 +4,19 @@
   "type": "module",
   "description": "Utils and Types for Rokii Plugin Developers",
   "author": "David Jiménez <dubisdev@gmail.com> (https://dubis.dev)",
-  "main": "dist/index.js",
-  "module": "dist/index.js",
-  "types": "dist/index.d.ts",
   "sideEffects": false,
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+    "./renderer": {
+      "types": "./dist/renderer.d.ts",
+      "import": "./dist/renderer.js"
+    },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "import": "./dist/manifest.js"
     }
   },
   "homepage": "https://api.rokii.dev/",
@@ -25,15 +30,10 @@
   ],
   "scripts": {
     "package:type-check": "tsc --noEmit",
-    "generate-docs": "pnpx typedoc-ts7 src/index.ts",
+    "generate-docs": "pnpx typedoc-ts7 src/renderer.ts src/worker.ts src/manifest.ts",
     "package:build": "rimraf dist && tsc"
   },
   "license": "MIT",
-  "dependencies": {
-    "@types/node": "*",
-    "@types/react": "*",
-    "react": "*"
-  },
   "devDependencies": {
     "typescript": "*",
     "rimraf": "6.1.6"

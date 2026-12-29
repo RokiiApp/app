@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ToastInput, ToastOptions } from '@rokii/api'
-import { CHANNELS } from '@/common/constants/events'
+import type { ToastInput, ToastOptions } from '@rokii/api/renderer'
+import { SHOW_TOAST_EVENT } from '@/services/toast'
 
 type ActiveToast = ToastOptions & {
     id: number
@@ -22,8 +22,8 @@ export const Toast = () => {
             setToast({ ...normalizeToast(input), id: ++nextId.current })
         }
 
-        window.addEventListener(CHANNELS.ShowToast, showToast)
-        return () => window.removeEventListener(CHANNELS.ShowToast, showToast)
+        window.addEventListener(SHOW_TOAST_EVENT, showToast)
+        return () => window.removeEventListener(SHOW_TOAST_EVENT, showToast)
     }, [])
 
     useEffect(() => {

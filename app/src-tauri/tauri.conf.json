@@ -1,17 +1,18 @@
 {
   "build": {
-    "beforeDevCommand": "pnpm web:dev",
-    "beforeBuildCommand": "pnpm web:build",
+    "beforeDevCommand": "pnpm bun:download && pnpm web:dev",
+    "beforeBuildCommand": "pnpm bun:download && pnpm web:build",
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420"
   },
   "bundle": {
+    "externalBin": [
+      "binaries/rokii-bun"
+    ],
+    "resources": [
+      "resources/plugin-runtime"
+    ],
     "category": "Productivity",
-    "windows": {
-      "nsis": {
-        "installerIcon": "icons/icon.ico"
-      }
-    },
     "active": true,
     "targets": [
       "deb",
@@ -74,8 +75,8 @@
         ],
         "enable": true
       },
-      "devCsp": "script-src 'self' 'unsafe-eval' asset: http://asset.localhost; worker-src 'self' blob:; connect-src ipc: http://ipc.localhost",
-      "csp": "script-src 'self' 'unsafe-eval' asset: http://asset.localhost; worker-src 'self' blob:; connect-src ipc: http://ipc.localhost"
+      "devCsp": "script-src 'self' 'unsafe-eval' 'unsafe-inline' asset: blob: http://asset.localhost; worker-src 'self' blob:; connect-src ipc: http://ipc.localhost",
+      "csp": "script-src 'self' 'unsafe-eval' asset: blob: http://asset.localhost; worker-src 'self' blob:; connect-src ipc: http://ipc.localhost"
     }
   }
 }

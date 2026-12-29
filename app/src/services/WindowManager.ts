@@ -1,8 +1,7 @@
 import { getCurrentWindow } from "@tauri-apps/api/window"
 import { invoke } from '@tauri-apps/api/core'
 import * as globalShortcut from "@tauri-apps/plugin-global-shortcut"
-import { send } from '@/common/ipc'
-import { CHANNELS } from '@/common/constants/events'
+import { clearSearchBar } from '@rokii/ui'
 import { useRokiiSettings } from '@/stores/rokii-settings'
 
 const currentWindow = getCurrentWindow()
@@ -34,7 +33,7 @@ const WindowManager = {
         const cleanOnHide = useRokiiSettings.getState().cleanOnHide
 
         if (cleanOnHide.value && await currentWindow.isVisible()) {
-            send(CHANNELS.ClearInput)
+            clearSearchBar()
         }
 
         await invoke('toggle_window_visibility')
@@ -86,14 +85,6 @@ const WindowManager = {
                 message: e instanceof Error ? e.message : 'The shortcut could not be registered.'
             })
             return shortcutStatus
-        }
-    },
-
-    async removeToggleShortcut(hotkey: string) {
-        try {
-            await globalShortcut.unregister(hotkey)
-        } catch (e) {
-            console.error(e)
         }
     },
 

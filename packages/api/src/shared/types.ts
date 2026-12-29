@@ -1,0 +1,96 @@
+export type ToastOptions = {
+  message: string
+  title?: string
+  type?: 'info' | 'success' | 'warning' | 'error'
+  /** Milliseconds before it is dismissed */
+  duration?: number
+}
+
+export type ToastInput = string | ToastOptions
+
+/** One row of the launcher results */
+export type Item = {
+  title: string
+  /** Unique within your plugin. Defaults to the title. */
+  id?: string
+  subtitle?: string
+  /** Base64 image. Defaults to the plugin icon. */
+  icon?: string
+  /** Extra words matched by the search bar */
+  keywords?: string[]
+  /** Text written in the search bar on Tab. Defaults to the title. */
+  autocomplete?: string
+  group?: string
+  order?: number
+  /** Runs in the worker when the item is selected. Rokii hides afterwards. */
+  onSelect?: () => void | Promise<void>
+  /** Keep Rokii open after `onSelect` */
+  keepOpen?: boolean
+  /** Id of one of your apps, opened when the item is selected */
+  app?: string
+  /** Props given to the app opened by `app` */
+  props?: Record<string, unknown>
+}
+
+/** The items of the current search */
+export type SearchResults = {
+  /** Add items. An item with an id already shown replaces it. */
+  show: (items: Item | Item[]) => Promise<void>
+  remove: (id: string) => Promise<void>
+}
+
+export type Methods = Record<string, (...args: any[]) => unknown>
+
+export type PluginDefinition<M extends Methods = Methods> = {
+  /**
+   * Called when the plugin is loaded, and again in a new worker when its
+   * settings change. Rokii does not wait for it, so it can run for as long as needed.
+   */
+  start?: () => void | Promise<void>
+  /**
+   * Called on every change of the search term. Return the items to show, or use
+   * `results` to show them as they arrive.
+   */
+  search?: (term: string, results: SearchResults) => Item[] | void | Promise<Item[] | void>
+  /** Functions your apps can call with `getWorker()` */
+  methods?: M
+}
+
+export type AppContext<P = Record<string, unknown>> = {
+  /** Search term when the app was opened */
+  term: string
+  /** Props given to `openApp` or to the item which opened the app */
+  props: P
+}
+
+/** Renders an app into `container`. Return a function to clean up. */
+export type AppRender<P = Record<string, unknown>> = (
+  container: HTMLElement,
+  context: AppContext<P>
+) => void | (() => void)
+
+/** The other side of a worker or app, with every function made asynchronous */
+export type Remote<M> = {
+  [K in keyof M]: M[K] extends (...args: infer A) => infer R
+    ? (...args: A) => Promise<Awaited<R>>
+    : never
+}
+
+export type CommandSpawnOptions = {
+  cwd?: string
+  env?: Record<string, string>
+}
+
+export type CommandOptions = CommandSpawnOptions & {
+  onStdout?: (data: string) => void
+  onStderr?: (data: string) => void
+}
+
+export type CommandOutput = { stream: 'stdout' | 'stderr', data: string }
+
+export type CommandResult = {
+  code: number | null
+  signal: number | null
+  stdout: string
+  stderr: string
+}

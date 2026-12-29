@@ -1,6 +1,6 @@
 import { Update, check } from '@tauri-apps/plugin-updater';
 import { ask } from '@tauri-apps/plugin-dialog';
-import { AppManager } from './AppManager';
+import { relaunch } from '@tauri-apps/plugin-process';
 
 const AutoUpdater = {
     async tryUpdate() {
@@ -12,7 +12,7 @@ const AutoUpdater = {
 
         await update.downloadAndInstall();
 
-        await AppManager.restart();
+        await relaunch();
     },
 
     /**

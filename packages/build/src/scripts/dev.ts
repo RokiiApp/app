@@ -1,14 +1,15 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import url from 'node:url'
-import { build, type InlineConfig } from "vite"
+import { build, type InlineConfig } from 'vite'
 
-import { loadRokiiConfig, mergeViteConfig } from '../config.js'
+import { createEntryConfig, loadRokiiConfig, mergeViteConfig } from '../config.js'
 import { getAppDataPath } from '../platform.js'
+import { getPluginEntries, type PluginEntry } from '../entries.js'
 
 const {
   default: pkgJson
-} = await import(url.pathToFileURL('package.json').href, { with: { type: "json" } })
+} = await import(url.pathToFileURL('package.json').href, { with: { type: 'json' } })
 
 const appName = 'app.rokii.dev'
 
@@ -26,57 +27,89 @@ if (
   throw new Error(`Invalid npm package name: ${pluginName}`)
 }
 
+const extensionName = pluginSegments.length === 2
+  ? pluginSegments[1]
+  : pluginName
+
+const entries = getPluginEntries(pkgJson.rokii)
+
 const appDataPath = getAppDataPath()
-const symlinkPath = path.join(appDataPath, appName, 'plugins', ...pluginSegments)
+const pluginsPath = path.join(appDataPath, appName, 'plugins')
+const pluginPath = path.join(pluginsPath, extensionName)
+const packageJsonPath = path.join(pluginsPath, 'package.json')
+const sourcePath = path.resolve()
 
-function removeSymlink(): void {
-  let stats: fs.Stats
+function updatePackageJson(): void {
+  let packageJson: {
+    name: string
+    dependencies: Record<string, string>
+  } = {
+    name: 'rokii-plugins',
+    dependencies: {}
+  }
   try {
-    stats = fs.lstatSync(symlinkPath)
+    const parsed = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as {
+      name?: string
+      dependencies?: Record<string, string>
+    }
+    packageJson = {
+      name: parsed.name ?? 'rokii-plugins',
+      dependencies: parsed.dependencies ?? {}
+    }
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return
-    throw error
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
   }
+  packageJson.dependencies[pluginName] = `file:./${extensionName}`
+  fs.mkdirSync(pluginsPath, { recursive: true })
+  fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2))
+}
 
-  if (!stats.isSymbolicLink()) {
-    throw new Error(`Refusing to remove non-symlink plugin path: ${symlinkPath}`)
+function copyPlugin(): void {
+  fs.mkdirSync(pluginPath, { recursive: true })
+  fs.cpSync(sourcePath, pluginPath, {
+    recursive: true,
+    force: true,
+    filter: (source) => {
+      const relative = path.relative(sourcePath, source)
+      return relative !== 'node_modules' &&
+        !relative.startsWith(`node_modules${path.sep}`) &&
+        relative !== 'dist' &&
+        !relative.startsWith(`dist${path.sep}`)
+    }
+  })
+  const distSource = path.join(sourcePath, 'dist')
+  if (fs.existsSync(distSource)) {
+    fs.cpSync(distSource, path.join(pluginPath, 'dist'), { recursive: true, force: true })
   }
-
-  console.log('🚮 Removing symlink')
-  fs.unlinkSync(symlinkPath)
 }
 
 function cleanupAndExit(exitCode: number): void {
-  try {
-    removeSymlink()
-  } catch (error) {
-    console.error(error)
-  }
   process.exit(exitCode)
 }
 
 console.log('⌛ Starting plugin development mode...')
-try {
-  fs.lstatSync(symlinkPath)
-  console.log('🔎 Symlink already exists')
-  removeSymlink()
-} catch (error) {
-  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+console.log('✅ Copy plugin to appdata')
+copyPlugin()
+updatePackageJson()
+
+let copyTimer: NodeJS.Timeout | undefined
+const scheduleCopy = () => {
+  if (copyTimer) clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => {
+    try {
+      copyPlugin()
+    } catch (error) {
+      console.error(error)
+    }
+  }, 100)
 }
-
-console.log('✅ Create symlink')
-fs.mkdirSync(path.dirname(symlinkPath), { recursive: true })
-fs.symlinkSync(path.resolve(), symlinkPath, process.platform === 'win32' ? 'junction' : 'dir')
-
-// Handle ctrl+c to remove symlink to plugin
-process.on('exit', () => {
-  try {
-    removeSymlink()
-  } catch (error) {
-    console.error(error)
-  }
+fs.watch(sourcePath, { recursive: true }, (_event, file) => {
+  // These are never copied
+  if (file && /^(node_modules|\.git|\.turbo)([\\/]|$)/.test(file)) return
+  scheduleCopy()
 })
 
+// Keep the appdata copy while the development process exits.
 process.on('SIGHUP', () => cleanupAndExit(0))
 process.on('SIGINT', () => cleanupAndExit(0))
 process.on('SIGTERM', () => cleanupAndExit(0))
@@ -88,37 +121,19 @@ let config: InlineConfig
 try {
   config = await loadRokiiConfig('dev')
 } catch (error) {
-  try {
-    removeSymlink()
-  } catch (cleanupError) {
-    console.error(cleanupError)
-  }
   console.error(error)
   process.exit(1)
 }
 
-await build(mergeViteConfig({
-  root: process.cwd(),
-  build: {
-    minify: false,
-    lib: {
-      entry: './src/index',
-      formats: ['es'],
-      fileName: "index"
-    },
-    target: "esnext",
-    outDir: "dist",
-    emptyOutDir: true,
-    watch: {
-      include: 'src/**'
-    }
-  }
-}, config)).catch((e) => {
-  try {
-    removeSymlink()
-  } catch (cleanupError) {
-    console.error(cleanupError)
-  }
+const watchEntry = async (entry: PluginEntry) => {
+  console.log(`  → Watching ${entry.kind} (${entry.source} → dist/${entry.fileName}.js)`)
+  await build(mergeViteConfig(createEntryConfig(entry, { minify: false, watch: true }), config))
+}
+
+try {
+  fs.rmSync('dist', { recursive: true, force: true })
+  await Promise.all(entries.map(watchEntry))
+} catch (e) {
   console.error(e)
   process.exit(1)
-})
+}
