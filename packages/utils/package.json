@@ -24,8 +24,7 @@
   },
   "homepage": "https://github.com/RokiiApp/developers#readme",
   "dependencies": {
-    "just-memoize": "2.2.0",
-    "@tauri-apps/plugin-shell": "*"
+    "just-memoize": "2.2.0"
   },
   "devDependencies": {
     "@types/node": "*",

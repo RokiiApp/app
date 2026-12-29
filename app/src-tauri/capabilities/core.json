@@ -58,6 +58,7 @@
     "process:allow-exit",
     "process:allow-restart",
     "clipboard-manager:allow-write-text",
+    "shell:allow-execute",
     "shell:allow-open",
     {
       "identifier": "fs:scope",

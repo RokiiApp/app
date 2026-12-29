@@ -1,5 +1,6 @@
 import { extensionsRepository } from "@/extensions/repo/ExtensionsRespository";
 import { AutoUpdater } from "@/services/AutoUpdater";
+import { ShellService } from "@/services/ShellService";
 
 /**
  * The main class of the application
@@ -34,6 +35,8 @@ class RokiiApp {
 
     private async initializeServices() {
         console.log("[RokiiApp] - Initializing services");
+
+        ShellService.start()
 
         // Initialize the extensions repository
         await extensionsRepository.init();

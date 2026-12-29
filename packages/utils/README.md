@@ -44,17 +44,6 @@ Where
 * `term` – search term;
 * `toString` – function to convert your collection item to string.
 
-### ShellCommand
-
-```js
-import { shellCommand } from '@rokii/utils';
-
-// Run your shell command
-const result = await shellCommand('ls -la');
-```
-
-Simple function to run shell commands. It uses native `child_process` module.
-
 ## Related
 
 * [Rokii](http://github.com/RokiiApp) – main repo for Cerebro app;
