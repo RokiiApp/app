@@ -8,14 +8,17 @@ export type ToastOptions = {
 
 export type ToastInput = string | ToastOptions
 
+/** Path of an image file of your plugin, such as "./assets/icon.png" (png, jpg, svg or ico) */
+export type IconPath = `./${string}`
+
 /** One row of the launcher results */
 export type Item = {
   title: string
   /** Unique within your plugin. Defaults to the title. */
   id?: string
   subtitle?: string
-  /** Base64 image. Defaults to the plugin icon. */
-  icon?: string
+  /** Defaults to the plugin icon */
+  icon?: IconPath
   /** Extra words matched by the search bar */
   keywords?: string[]
   /** Text written in the search bar on Tab. Defaults to the title. */

@@ -9,16 +9,19 @@
  * See docs/PLUGIN_RUNTIME.md.
  */
 import type { AppContext, AppRender, RendererBridge } from '@rokii/api/renderer'
+import { convertFileSrc } from '@tauri-apps/api/core'
 import type { Item } from '@/common/item'
 import type { PluginAppManifest, PluginManifest, Setting } from '@rokii/api/manifest'
 import { PluginRuntime } from './PluginRuntime'
 import { createAppBridge } from './rendererBridge'
 
+export const isIconPath = (icon: unknown) => typeof icon === 'string' && icon.startsWith('./')
+
 const MAX_RESTARTS = 3
 const RESTART_WINDOW_MS = 60_000
 
 /** Searchable launcher items for the apps declared in a plugin manifest */
-const toLauncherItems = (apps: PluginAppManifest[], pluginIcon: string): Item[] =>
+const toLauncherItems = (apps: PluginAppManifest[], pluginIcon?: string): Item[] =>
   apps.filter(app => app.indexed !== false).map(app => ({
     id: `app-${app.id}`,
     title: app.title || app.id,
@@ -31,13 +34,14 @@ const toLauncherItems = (apps: PluginAppManifest[], pluginIcon: string): Item[] 
 
 export class ExternalPluginProxy {
   name: string
-  icon: string
+  /** Path declared in the manifest, see `resolveIcon` */
+  icon?: string
   settings: Record<string, Setting>
   /** Entries shown in the launcher without running the plugin */
   launcherItems: Item[]
-  /** Identifies the loaded version */
-  fingerprint: string
 
+  /** Folder of the plugin */
+  private directory: string
   /** Absolute bundle path by app id */
   private appPaths: Map<string, string>
   private workerPath?: string
@@ -48,18 +52,28 @@ export class ExternalPluginProxy {
 
   constructor(
     name: string,
+    directory: string,
     manifest: PluginManifest,
-    fingerprint: string,
     workerPath?: string,
     appPaths = new Map<string, string>()
   ) {
     this.name = name
-    this.icon = manifest.icon ?? ''
+    this.directory = directory
+    this.icon = manifest.icon
     this.settings = manifest.settings ?? {}
     this.launcherItems = toLauncherItems(manifest.apps ?? [], this.icon)
-    this.fingerprint = fingerprint
     this.workerPath = workerPath
     this.appPaths = appPaths
+  }
+
+  /** The URL of an icon file of the plugin. Anything but a "./" path is refused. */
+  resolveIcon(icon?: string): string | undefined {
+    if (!icon) return undefined
+    if (!isIconPath(icon)) {
+      console.error(`[${this.name}] An icon must be a path starting with "./"`)
+      return undefined
+    }
+    return convertFileSrc(`${this.directory}/${icon.slice(2)}`)
   }
 
   /** Creates the long lived worker and initializes it, replacing any previous one. */

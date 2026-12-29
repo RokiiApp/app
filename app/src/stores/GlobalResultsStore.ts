@@ -23,8 +23,14 @@ export const useGlobalResultsStore = create<ResultsStore>((set) => ({
   actions: [],
 
   addActions: (items, extensionName) => {
-    const icon = pluginRepository.get(extensionName)?.icon
-    const results = items.map(item => toResult(item, extensionName, icon))
+    // Core sources are not plugins: their icons are URLs already
+    const plugin = pluginRepository.get(extensionName)
+    const pluginIcon = plugin?.resolveIcon(plugin.icon)
+    const results = items.map(item => toResult(
+      plugin ? { ...item, icon: plugin.resolveIcon(item.icon) } : item,
+      extensionName,
+      pluginIcon
+    ))
 
     set(({ actionsMap }) => withActions(new Map([
       ...actionsMap,

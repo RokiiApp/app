@@ -142,12 +142,17 @@ await toast.show({ message: stdout, type: code === 0 ? 'success' : 'error' })
   "type": "module",
   "rokii": {
     "minimumApiVersion": "0.9.0",
+    "icon": "./assets/icon.png",
     "worker": "./dist/worker.js",
     "apps": [{ "id": "todos", "path": "./dist/todos.js", "title": "Todos" }],
     "settings": {}
   }
 }
 ```
+
+Icons are image files of the plugin (png, jpg, svg or ico), given as paths starting
+with `./`. The plugin, each app and each item can have its own. Include them in the
+`files` of your `package.json` when publishing.
 
 Build with [`@rokii/build`](../build): each `./dist/<name>.js` is built from
 `src/<name>.*`.

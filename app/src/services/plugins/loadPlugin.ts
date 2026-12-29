@@ -1,7 +1,7 @@
 import { PLUGINS_PATH } from "@/common/paths";
 import { join } from "@tauri-apps/api/path";
 import { PluginRuntime } from "@/services/plugin-runtime/PluginRuntime";
-import { ExternalPluginProxy } from "@/services/plugin-runtime/ExternalPluginProxy";
+import { ExternalPluginProxy, isIconPath } from "@/services/plugin-runtime/ExternalPluginProxy";
 import type { PluginManifest } from "@rokii/api/manifest";
 import { isApiVersionSupported } from "@/common/apiVersion";
 
@@ -30,6 +30,10 @@ export const loadPlugin = async (extensionName: string) => {
       );
     }
 
+    if (manifest.icon !== undefined && !isIconPath(manifest.icon)) {
+      throw new Error(`Plugin "${extensionName}" icon must be a path starting with "./"`);
+    }
+
     const workerPath = manifest.worker
       ? await join(pluginDir, manifest.worker)
       : undefined;
@@ -55,12 +59,12 @@ export const loadPlugin = async (extensionName: string) => {
         throw new Error(`Plugin "${extensionName}" contains duplicate app id "${app.id}"`);
       }
       appPaths.set(app.id, await join(pluginDir, app.path));
+      if (app.icon !== undefined && !isIconPath(app.icon)) {
+        throw new Error(`Plugin "${extensionName}" app "${app.id}" icon must be a path starting with "./"`);
+      }
     }
 
-    // Changes when the plugin has to be reloaded. App bundles are read on demand.
-    const fingerprint = raw + (workerPath ? await PluginRuntime.readFile(workerPath) : "");
-
-    return new ExternalPluginProxy(extensionName, manifest, fingerprint, workerPath, appPaths);
+    return new ExternalPluginProxy(extensionName, pluginDir, manifest, workerPath, appPaths);
   } catch (error) {
     console.error(
       `[ExtensionModuleImporter] - Error loading plugin: ${extensionName}`,

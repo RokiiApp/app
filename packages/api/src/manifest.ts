@@ -1,4 +1,7 @@
 /** The `rokii` field of the package.json of a plugin */
+import type { IconPath } from './shared/types'
+
+export type { IconPath }
 
 /** Version of the plugin API described by this package */
 export const API_VERSION = '0.9.0'
@@ -27,7 +30,7 @@ export type PluginAppManifest = {
   keywords?: string[]
   autocomplete?: string
   /** Overrides the plugin icon for this app */
-  icon?: string
+  icon?: IconPath
   /**
    * Set to false to leave the app out of the launcher. The plugin can still
    * open it, for example with an item displayed by its worker.
@@ -38,7 +41,8 @@ export type PluginAppManifest = {
 
 export type PluginManifest = {
   minimumApiVersion: string
-  icon?: string
+  /** Published plugins must include it in the `files` of their package.json */
+  icon?: IconPath
   /**
    * Relative path to the built Bun worker module (e.g. "./dist/worker.js").
    * Optional for plugins that only provide apps.

@@ -158,7 +158,7 @@ directly — no Bun worker is spawned just to inspect metadata.
   "name": "my-plugin",
   "rokii": {
     "minimumApiVersion": "0.9.0",
-    "icon": "",
+    "icon": "./assets/icon.png",
     "worker": "./dist/worker.js",
     "apps": [
       {
@@ -186,6 +186,7 @@ This can be disabled with the indexed: false (defaults to true).
 ### Manifest validation rules
 
 - Worker and app paths must be `./dist/<name>.js`, with a `src/<name>.*` source.
+- Icons are optional paths starting with `./`, to a png, jpg, svg or ico file.
 - App `title` defaults to the app ID.
 - No file or folder of a plugin can be a symlink.
 - The plugin folder name cannot be `Rokii`, `Apps` or `Extensions`.

@@ -35,8 +35,9 @@ class PluginRepository {
 
     void watchPluginsFolder(entry => {
       // The list of installed plugins changed: any of them may be affected
-      const names = entry === 'package.json' ? Object.keys(this.plugins) : [entry]
-      for (const name of names) this.enqueue(name, () => this.reconcile(name))
+      const isList = entry === 'package.json'
+      const names = isList ? Object.keys(this.plugins) : [entry]
+      for (const name of names) this.enqueue(name, () => this.reconcile(name, !isList))
     })
   }
 
@@ -60,15 +61,17 @@ class PluginRepository {
     this.queues.set(name, next)
   }
 
-  /** Makes the loaded plugin match what is on disk */
-  private async reconcile(name: string) {
+  /** Makes the loaded plugin match what is on disk. `filesChanged` reloads it if it is loaded */
+  private async reconcile(name: string, filesChanged: boolean) {
     if (reservedNames.has(name)) return
 
     const isPresent = await exists(await join(PLUGINS_PATH, name))
+    // Installing or removing a plugin must not restart the others
+    if (isPresent && !filesChanged && this.plugins[name]) return
+
     const next = isPresent ? await loadPlugin(name) : null
 
     if (next) {
-      if (this.plugins[name]?.fingerprint === next.fingerprint) return
       console.log('[PluginRepository] - Loading plugin: ', name)
       await this.unload(name)
       this.load(next)
