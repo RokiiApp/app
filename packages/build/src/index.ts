@@ -4,21 +4,17 @@ const scripts = {
   build: async () => await import('./scripts/build.js'),
   start: async () => await import('./scripts/dev.js'), // both start and dev are the same
   dev: async () => await import('./scripts/dev.js'),
-  clear: async () => await import('./scripts/clear.js'),
-  default: () => {
-    console.error('Invalid-Command - Usage: npm run (build|clear|dev|start)')
-    process.exit(1)
-  }
+  clear: async () => await import('./scripts/clear.js')
 } as const
 
-function isValidScriptName (scriptName: string): scriptName is keyof typeof scripts {
-  return scriptName in scripts
+function isValidScriptName(scriptName: string | undefined): scriptName is keyof typeof scripts {
+  return typeof scriptName === 'string' && Object.hasOwn(scripts, scriptName)
 }
 
 const scriptName = process.argv[2]
 
 if (!isValidScriptName(scriptName)) {
-  console.error('Invalid-Command - Usage: npm run (build|clear|dev|start)')
+  console.error('Invalid-Command - Usage: rokii-build (build|clear|dev|start)')
   process.exit(1)
 }
 

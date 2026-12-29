@@ -1,8 +1,11 @@
 import { build } from "vite"
+import { loadRokiiConfig, mergeViteConfig } from '../config.js'
 
 console.log('⌛ Creating bundle...')
 
-await build({
+const config = await loadRokiiConfig('build')
+
+await build(mergeViteConfig({
   root: process.cwd(),
   build: {
     minify: "esbuild",
@@ -15,7 +18,7 @@ await build({
     outDir: "dist",
     emptyOutDir: true
   }
-}).then(() => {
+}, config)).then(() => {
   console.log('✅ Build finished')
 }).catch((err) => {
   console.error(err)
