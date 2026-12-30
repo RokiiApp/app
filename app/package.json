@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "bun:download": "node scripts/download-bun.mjs",
+    "notices:generate": "node scripts/generate-notices.mjs",
     "web:dev": "vite",
     "web:build": "vite build",
     "app:dev": "tauri dev",

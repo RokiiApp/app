@@ -1,7 +1,7 @@
 {
   "build": {
     "beforeDevCommand": "pnpm bun:download && pnpm web:dev",
-    "beforeBuildCommand": "pnpm bun:download && pnpm web:build",
+    "beforeBuildCommand": "pnpm bun:download && pnpm notices:generate && pnpm web:build",
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420"
   },
@@ -10,7 +10,8 @@
       "binaries/rokii-bun"
     ],
     "resources": [
-      "resources/plugin-runtime"
+      "resources/plugin-runtime",
+      "resources/licenses"
     ],
     "category": "Productivity",
     "active": true,

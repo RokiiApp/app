@@ -539,6 +539,13 @@ whose manifest is invalid.
 A plugin with `"private": true` is shown as being developed and is not replaced
 by a published version.
 
+## Third-party notices
+
+[`generate-notices.mjs`](../scripts/generate-notices.mjs) runs before each release
+build. It collects the licenses of the Rust crates, the npm packages and Bun into
+`resources/licenses/`, which is shipped with the app. Anything added by other
+means, such as a downloaded model, goes in `OTHER-NOTICES.txt` by hand.
+
 ## Data and trust
 
 | Data | Where |
