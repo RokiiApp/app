@@ -1,0 +1,80 @@
+{
+  "name": "@rokii-plugins/todoist",
+  "version": "0.3.0",
+  "description": "Manage your Todoist tasks from Rokii",
+  "author": "David Jiménez <dubisdev@gmail.com> (https://dubis.dev)",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rokii-build build",
+    "dev": "rokii-build dev",
+    "type-check": "tsc"
+  },
+  "rokii": {
+    "minimumApiVersion": "0.9.0",
+    "icon": "./assets/icon.png",
+    "worker": "./dist/worker.js",
+    "apps": [
+      {
+        "id": "today-tasks",
+        "path": "./dist/today-tasks.js",
+        "title": "Todoist: Today Tasks",
+        "indexed": false
+      },
+      {
+        "id": "view-tasks",
+        "path": "./dist/view-tasks.js",
+        "title": "Todoist: View Someday Tasks",
+        "indexed": false
+      }
+    ],
+    "settings": {
+      "token": {
+        "id": "token",
+        "label": "Token",
+        "description": "Your Todoist API Token",
+        "defaultValue": "",
+        "secret": true
+      },
+      "newTaskCommand": {
+        "id": "newTaskCommand",
+        "label": "New Task Command",
+        "description": "Command for creating new tasks.",
+        "defaultValue": "new"
+      },
+      "todayTaskCommand": {
+        "id": "todayTaskCommand",
+        "label": "Today Tasks Command",
+        "description": "Command for showing today tasks.",
+        "defaultValue": "today"
+      },
+      "xDayTaskCommand": {
+        "id": "xDayTaskCommand",
+        "label": "View X Day Tasks Command",
+        "description": "Command for showing someday tasks.",
+        "defaultValue": "view"
+      },
+      "showOverdue": {
+        "id": "showOverdue",
+        "label": "Show Overdue",
+        "description": "Show overdue tasks on Today view",
+        "defaultValue": false
+      }
+    }
+  },
+  "dependencies": {
+    "@rokii/api": "workspace:*",
+    "@rokii/ui": "workspace:*",
+    "@todoist/sdk": "25.3.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "type-fest": "5.10.0"
+  },
+  "devDependencies": {
+    "@rokii/build": "workspace:*",
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "typescript": "7.1.2"
+  }
+}

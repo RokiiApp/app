@@ -12,7 +12,8 @@ import type { AppContext, AppRender, RendererBridge } from '@rokii/api/renderer'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import type { Item } from '@/common/item'
 import type { PluginAppManifest, PluginManifest, Setting } from '@rokii/api/manifest'
-import { PluginRuntime } from './PluginRuntime'
+import { readPluginFile } from './files'
+import { pluginLifecycle } from './lifecycle'
 import { createAppBridge } from './rendererBridge'
 
 export const isIconPath = (icon: unknown) => typeof icon === 'string' && icon.startsWith('./')
@@ -29,7 +30,7 @@ const toLauncherItems = (apps: PluginAppManifest[], pluginIcon?: string): Item[]
     keywords: app.keywords,
     autocomplete: app.autocomplete,
     icon: app.icon ?? pluginIcon,
-    app: app.id
+    open: { app: app.id }
   }))
 
 export class ExternalPluginProxy {
@@ -83,7 +84,8 @@ export class ExternalPluginProxy {
     this.started = (async () => {
       await previous
       if (!this.workerPath || this.destroyed) return
-      await PluginRuntime.start(this.name, this.workerPath, this.values)
+      const secrets = Object.values(this.settings).filter(setting => setting.secret).map(setting => setting.id)
+      await pluginLifecycle.start(this.name, this.workerPath, this.values, secrets)
     })()
     return this.started
   }
@@ -116,7 +118,7 @@ export class ExternalPluginProxy {
     if (!this.workerPath) return
     // A failed start was already reported: don't repeat it on every keystroke
     const isAvailable = await this.started?.then(() => true, () => false)
-    if (isAvailable) await PluginRuntime.search(this.name, term)
+    if (isAvailable) await pluginLifecycle.search(this.name, term)
   }
 
   /** Imports an app bundle. The returned function renders it and returns its cleanup */
@@ -124,9 +126,9 @@ export class ExternalPluginProxy {
     const path = this.appPaths.get(appId)
     if (!path) return undefined
 
-    const source = await PluginRuntime.readFile(path)
+    const source = await readPluginFile(path)
     // Apps without styles have no stylesheet
-    const styles = await PluginRuntime.readFile(path.replace(/\.js$/, '.css')).catch(() => '')
+    const styles = await readPluginFile(path.replace(/\.js$/, '.css')).catch(() => '')
     const { bridge, activate } = createAppBridge(this.name)
     const render = await importApp(source, bridge)
     if (typeof render !== 'function') {
@@ -153,7 +155,7 @@ export class ExternalPluginProxy {
     this.destroyed = true
     if (!this.workerPath) return
     await this.started?.catch(() => {})
-    await PluginRuntime.stop(this.name)
+    await pluginLifecycle.stop(this.name)
   }
 }
 

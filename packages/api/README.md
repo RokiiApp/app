@@ -65,9 +65,18 @@ Bun and Node APIs are also available.
 
 ### Items
 
-`title` is the only required field. `onSelect` runs in the worker (add
-`keepOpen` to keep Rokii open), and `app` opens one of your apps with `props`.
-Items without either only show information.
+`title` is the only required field. Selecting an item does one of two things:
+
+```ts
+// Open one of your apps, with optional props
+{ title: 'Todos', open: { app: 'todos', props: { filter: 'today' } } }
+
+// Run a function in the worker. Add `keepOpen` to keep Rokii open
+{ title: 'Sync', onSelect: () => sync(), keepOpen: true }
+```
+
+An item cannot have both `open` and `onSelect`. Without either, it only shows
+information.
 
 To show results as they arrive:
 
@@ -134,11 +143,41 @@ const { code, stdout } = await shell.run('git status', { onStdout: console.log }
 await toast.show({ message: stdout, type: code === 0 ? 'success' : 'error' })
 ```
 
+## Secrets
+
+Workers can keep tokens and passwords encrypted, instead of using a setting.
+
+```ts
+import { secrets } from '@rokii/api/worker'
+
+await secrets.set('token', token)
+const saved = await secrets.get('token') // undefined if there is none
+await secrets.delete('token')
+```
+
+For a value the user types, such as an API token, declare a setting with
+`"secret": true` instead:
+
+```json
+"settings": {
+  "token": { "id": "token", "label": "Token", "defaultValue": "", "secret": true }
+}
+```
+
+The settings page stores it encrypted, and your worker reads it with
+`settings.get()`, which gives `''` until one is saved. Apps do not receive it.
+
+Each plugin only sees its own secrets, and they are removed when it is
+uninstalled. Apps cannot read them: give your apps `methods` which use a secret,
+without returning it. This protects secrets on disk, not against other plugins
+installed by the user, which are fully trusted. On Windows, the secrets of a plugin
+must fit in 2560 bytes.
+
 ## Manifest
 
 ```json
 {
-  "name": "my-plugin",
+  "name": "@rokii-plugins/my-plugin",
   "type": "module",
   "rokii": {
     "minimumApiVersion": "0.9.0",
@@ -149,6 +188,9 @@ await toast.show({ message: stdout, type: code === 0 ? 'success' : 'error' })
   }
 }
 ```
+
+The `name` must be `@rokii-plugins/<id>`. The id is unique to your plugin: its
+folder, settings and secrets use it.
 
 Icons are image files of the plugin (png, jpg, svg or ico), given as paths starting
 with `./`. The plugin, each app and each item can have its own. Include them in the

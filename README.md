@@ -11,7 +11,7 @@
 <h1 align="center">Rokii</h1>
 
 <p align="center">
-  <strong>Productivity booster for Windows 🪟</strong>
+  <strong>Productivity booster for Linux 🐧</strong>
   <br/>
   <i>Built with ❤️‍🔥 by <a href="https://github.com/dubisdev">@dubisdev</a></i>
 </p>
@@ -55,17 +55,11 @@
 
 ## ⬇️ Installation
 
-> [!WARNING]  
-> Rokii is not signed for now, so you might deal with Windows defender.
+Rokii runs on Linux x86_64. Download the `.deb` package or the AppImage from the
+[official release link](https://github.com/RokiiApp/app/releases/latest).
 
-Once downloaded, go to your downloads folder and click on the executable.
-
-When Windows defender pops up:
-
-1. Select "More info"
-2. Then "Run anyway"
-
-Be sure you download Rokii from the [official release link](https://github.com/RokiiApp/app/releases/latest)
+On Wayland, apps cannot register global shortcuts: bind the "Toggle Rokii"
+desktop action, or `rokii --toggle`, in your desktop settings.
 
 ## 🧰 Development
 
@@ -76,9 +70,8 @@ you should read the app developer docs [here](./app/README.md).
 
 ### 🧩 Extensions
 
-An extensions system is being developed.
-You can take a look at the [available methods](./app/src/extensions/types.ts)
-and the [example core extensions](./app/src/extensions/core/).
+To create an extension, read the [plugin API guide](./packages/api/README.md).
+The [plugins in this repository](./plugins/) are working examples.
 
 > Rokii was inspired by [Raycast](https://www.raycast.com/) and [Cerebro](https://www.cerebroapp.com/)
 

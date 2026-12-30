@@ -5,6 +5,7 @@ mod services;
 mod toggle_window_visibility;
 mod linux_session;
 mod plugin_runtime;
+mod secrets;
 
 use tauri_plugin_autostart::MacosLauncher;
 
@@ -16,7 +17,11 @@ use crate::services::open_devtools::open_devtools;
 use tauri::{generate_handler, Emitter, Manager};
 use toggle_window_visibility::toggle_window_visibility;
 use linux_session::get_linux_session_type;
-use plugin_runtime::{PluginRuntimeState, plugin_runtime_request, plugin_runtime_answer, plugin_runtime_read_file};
+use plugin_runtime::{PluginRuntimeState, plugin_reply};
+use plugin_runtime::internal::plugin_worker_call;
+use plugin_runtime::lifecycle::plugin_lifecycle_command;
+use plugin_runtime::paths::plugin_runtime_read_file;
+use secrets::{plugin_secret_setting_set, plugin_secrets_clear};
 
 #[derive(Clone, serde::Serialize)]
 struct Payload {
@@ -77,9 +82,12 @@ fn main() {
             get_file_icon,
             open_app_by_id,
             open_devtools,
-            plugin_runtime_request,
-            plugin_runtime_answer,
-            plugin_runtime_read_file
+            plugin_lifecycle_command,
+            plugin_worker_call,
+            plugin_reply,
+            plugin_runtime_read_file,
+            plugin_secrets_clear,
+            plugin_secret_setting_set
         ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");

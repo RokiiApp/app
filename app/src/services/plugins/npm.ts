@@ -6,7 +6,9 @@ import { fetch } from '@tauri-apps/plugin-http'
 import untar from 'js-untar'
 import { ungzip } from 'pako'
 import { PLUGINS_PATH } from '@/common/paths'
-import { deleteScope, setDependency } from './packageJson'
+import { clearSecrets } from '@/services/plugin-runtime/secretStore'
+import { useExtensionSettings } from '@/stores/ExtensionSettingsStore'
+import { toPluginId } from './installed'
 
 export const NPM_API_BASE = 'https://registry.npmjs.org/'
 
@@ -15,7 +17,7 @@ export const PLUGINS_CHANGED_EVENT = 'extensions-changed'
 
 const notifyChange = () => window.dispatchEvent(new Event(PLUGINS_CHANGED_EVENT))
 
-const pluginFolder = (name: string) => join(PLUGINS_PATH, deleteScope(name))
+const pluginFolder = (name: string) => join(PLUGINS_PATH, toPluginId(name))
 
 const download = async (tarballUrl: string): Promise<{ name: string, buffer: ArrayBuffer }[]> => {
   const response = await fetch(tarballUrl)
@@ -53,7 +55,6 @@ export const installPackage = async (name: string, beforeExtract?: () => Promise
     const files = await download(info.versions[version].dist.tarball)
     await beforeExtract?.()
     await extract(files, await pluginFolder(name))
-    await setDependency(name, version)
 
     console.log('Finished installing', name)
   } catch (err) {
@@ -64,10 +65,7 @@ export const installPackage = async (name: string, beforeExtract?: () => Promise
   }
 }
 
-/**
- * Only the files of the old version are removed: the plugin stays listed as
- * a dependency, which keeps its settings
- */
+/** Only the files of the old version are removed, keeping settings and secrets */
 export const updatePackage = (name: string) =>
   installPackage(name, async () => remove(await pluginFolder(name), { recursive: true }))
 
@@ -76,7 +74,8 @@ export const uninstallPackage = async (name: string) => {
 
   try {
     await remove(await pluginFolder(name), { recursive: true })
-    await setDependency(name)
+    useExtensionSettings.getState().deleteAllFromExtension(toPluginId(name))
+    await clearSecrets(toPluginId(name))
     console.log('Finished uninstalling', name)
   } catch (err) {
     console.log('Error in package uninstallation', err)

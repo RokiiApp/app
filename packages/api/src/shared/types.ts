@@ -11,8 +11,8 @@ export type ToastInput = string | ToastOptions
 /** Path of an image file of your plugin, such as "./assets/icon.png" (png, jpg, svg or ico) */
 export type IconPath = `./${string}`
 
-/** One row of the launcher results */
-export type Item = {
+/** What an item shows, and when it is listed */
+export type ItemDetails = {
   title: string
   /** Unique within your plugin. Defaults to the title. */
   id?: string
@@ -32,15 +32,30 @@ export type Item = {
    * Listed below the matching results, whenever the term is not empty.
    */
   fallback?: boolean
-  /** Runs in the worker when the item is selected. Rokii hides afterwards. */
-  onSelect?: () => void | Promise<void>
-  /** Keep Rokii open after `onSelect` */
-  keepOpen?: boolean
-  /** Id of one of your apps, opened when the item is selected */
-  app?: string
-  /** Props given to the app opened by `app` */
-  props?: Record<string, unknown>
 }
+
+/** What selecting an item does: open an app, or run a function. Never both. */
+export type ItemAction =
+  | {
+    /** Open one of your apps */
+    open: {
+      app: string
+      /** Given to the app */
+      props?: Record<string, unknown>
+    }
+    onSelect?: never
+    keepOpen?: never
+  }
+  | {
+    open?: never
+    /** Runs in the worker when the item is selected. Rokii hides afterwards. */
+    onSelect?: () => void | Promise<void>
+    /** Keep Rokii open after `onSelect` */
+    keepOpen?: boolean
+  }
+
+/** One row of the launcher results. Without an action, it only shows information. */
+export type Item = ItemDetails & ItemAction
 
 /** The items of the current search */
 export type SearchResults = {
@@ -73,7 +88,7 @@ export type PluginDefinition<M extends Methods = Methods> = {
 export type AppContext<P = Record<string, unknown>> = {
   /** Search term when the app was opened */
   term: string
-  /** Props given to `openApp` or to the item which opened the app */
+  /** Props given to `apps.open` or by the item which opened the app */
   props: P
 }
 

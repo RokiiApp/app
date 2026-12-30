@@ -77,10 +77,9 @@ export function createEntryConfig(
 export function mergeViteConfig(defaults: InlineConfig, config: InlineConfig): InlineConfig {
   const defaultBuild = defaults.build ?? {}
   const defaultLib = defaultBuild.lib
-  // `rollupOptions` is deprecated, but existing plugin configs may still set it
-  const { rollupOptions, ...configBuild } = config.build ?? {}
+  const configBuild = config.build ?? {}
   const defaultOptions = defaultBuild.rolldownOptions
-  const configOptions = configBuild.rolldownOptions ?? rollupOptions
+  const configOptions = configBuild.rolldownOptions
   const configLib = configBuild.lib
   const defaultExternal = defaultOptions?.external
   const configExternal = configOptions?.external

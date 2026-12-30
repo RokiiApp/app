@@ -1,9 +1,10 @@
 import { PLUGINS_PATH } from "@/common/paths";
 import { join } from "@tauri-apps/api/path";
-import { PluginRuntime } from "@/services/plugin-runtime/PluginRuntime";
+import { readPluginFile } from "@/services/plugin-runtime/files";
 import { ExternalPluginProxy, isIconPath } from "@/services/plugin-runtime/ExternalPluginProxy";
 import type { PluginManifest } from "@rokii/api/manifest";
 import { isApiVersionSupported } from "@/common/apiVersion";
+import { toPackageName } from "./installed";
 
 /**
  * Loads a plugin from its package.json `rokii` manifest without
@@ -16,9 +17,14 @@ export const loadPlugin = async (extensionName: string) => {
   const packageJsonPath = await join(pluginDir, "package.json");
 
   try {
-    const raw = await PluginRuntime.readFile(packageJsonPath);
+    const raw = await readPluginFile(packageJsonPath);
     const pkgJson = JSON.parse(raw) as { name?: string; rokii?: PluginManifest };
     const manifest = pkgJson.rokii;
+
+    // Its id gives access to its settings and secrets: no other plugin can claim it
+    if (pkgJson.name !== toPackageName(extensionName)) {
+      throw new Error(`The package in "${extensionName}" must be named ${toPackageName(extensionName)}`);
+    }
 
     if (!manifest || typeof manifest !== "object") {
       throw new Error(`Missing "rokii" manifest in ${extensionName}/package.json`);

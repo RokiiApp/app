@@ -18,51 +18,18 @@ if (typeof pluginName !== 'string') {
   throw new Error('package.json must contain a string "name"')
 }
 
-const pluginSegments = pluginName.split('/')
-if (
-  pluginSegments.length < 1 ||
-  pluginSegments.length > 2 ||
-  pluginSegments.some((segment) => segment.length === 0)
-) {
-  throw new Error(`Invalid npm package name: ${pluginName}`)
+// The name after our scope is the id of the plugin, which Rokii requires
+const extensionName = /^@rokii-plugins\/([a-z0-9][a-z0-9._-]*)$/.exec(pluginName)?.[1]
+if (!extensionName) {
+  throw new Error(`The package name must be @rokii-plugins/<id>, not "${pluginName}"`)
 }
-
-const extensionName = pluginSegments.length === 2
-  ? pluginSegments[1]
-  : pluginName
 
 const entries = getPluginEntries(pkgJson.rokii)
 
 const appDataPath = getAppDataPath()
 const pluginsPath = path.join(appDataPath, appName, 'plugins')
 const pluginPath = path.join(pluginsPath, extensionName)
-const packageJsonPath = path.join(pluginsPath, 'package.json')
 const sourcePath = path.resolve()
-
-function updatePackageJson(): void {
-  let packageJson: {
-    name: string
-    dependencies: Record<string, string>
-  } = {
-    name: 'rokii-plugins',
-    dependencies: {}
-  }
-  try {
-    const parsed = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as {
-      name?: string
-      dependencies?: Record<string, string>
-    }
-    packageJson = {
-      name: parsed.name ?? 'rokii-plugins',
-      dependencies: parsed.dependencies ?? {}
-    }
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-  }
-  packageJson.dependencies[pluginName] = `file:./${extensionName}`
-  fs.mkdirSync(pluginsPath, { recursive: true })
-  fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2))
-}
 
 function copyPlugin(): void {
   fs.mkdirSync(pluginPath, { recursive: true })
@@ -90,7 +57,6 @@ function cleanupAndExit(exitCode: number): void {
 console.log('⌛ Starting plugin development mode...')
 console.log('✅ Copy plugin to appdata')
 copyPlugin()
-updatePackageJson()
 
 let copyTimer: NodeJS.Timeout | undefined
 const scheduleCopy = () => {

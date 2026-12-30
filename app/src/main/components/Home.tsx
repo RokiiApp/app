@@ -40,7 +40,7 @@ export const Home = () => {
         }}
         onSelect={(result, _index, event) => {
           // Opening a view leaves the home list: start over when coming back
-          if (result.app || result.page) clearTerm()
+          if (result.open || result.page) clearTerm()
           void selectResult(result, event, term)
         }}
         itemContent={(result, _index, isSelected) => (

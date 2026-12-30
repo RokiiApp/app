@@ -6,9 +6,9 @@
  * It runs no plugin code itself.
  *
  * It is shipped as a Tauri resource and run by Bun, not bundled with the webview.
- * Messages are described in messages.ts, the whole runtime in docs/PLUGIN_RUNTIME.md.
+ * Messages are described in protocol/, the whole runtime in docs/PLUGIN_RUNTIME.md.
  */
-import type { Command, Event, Exit, Reply, Request, Start } from './messages'
+import type { Channel, FromHost, PluginRequest, Reply, Start, ToHost } from './protocol'
 
 /** Starts every protocol line, so that other output on stdout is only logged. Same as in Rust. */
 const MARKER = '\x1erokii:'
@@ -16,8 +16,8 @@ const START_TIMEOUT_MS = 10_000
 
 type Plugin = {
   worker: Worker
-  /** Ids of the commands which still need a reply */
-  waiting: Set<string>
+  /** Commands which still need a reply: their channel by id */
+  waiting: Map<string, Channel>
   /** Id of the `start` command, until the worker replies to it */
   startId?: string
   startTimeout: ReturnType<typeof setTimeout>
@@ -25,7 +25,7 @@ type Plugin = {
 
 const plugins = new Map<string, Plugin>()
 
-const write = (message: Request | Reply | Exit) =>
+const write = (message: FromHost) =>
   process.stdout.write(`${MARKER}${JSON.stringify(message)}\n`)
 
 /** Terminates a worker, failing the commands it has not replied to */
@@ -36,7 +36,7 @@ const stop = (pluginName: string, reason: string) => {
   plugins.delete(pluginName)
   clearTimeout(plugin.startTimeout)
   plugin.worker.terminate()
-  for (const id of plugin.waiting) write({ type: 'reply', id, pluginName, error: reason })
+  for (const [id, channel] of plugin.waiting) write({ channel, type: 'reply', id, pluginName, error: reason })
 }
 
 const crash = (pluginName: string, plugin: Plugin, error: string) => {
@@ -46,8 +46,9 @@ const crash = (pluginName: string, plugin: Plugin, error: string) => {
   const wasStarted = !plugin.startId
   console.error(`[${pluginName}] worker crashed: ${error}`)
   stop(pluginName, error)
+
   // A failed start is already reported by the reply to `start`
-  if (wasStarted) write({ type: 'exit', pluginName, error })
+  if (wasStarted) write({ channel: 'lifecycle', type: 'exit', pluginName, error })
 }
 
 const start = (command: Start) => {
@@ -62,18 +63,20 @@ const start = (command: Start) => {
 
   const plugin: Plugin = {
     worker,
-    waiting: new Set([id]),
+    waiting: new Map([[id, 'lifecycle']]),
     startId: id,
     startTimeout: setTimeout(() => crash(pluginName, plugin, 'Worker startup timeout'), START_TIMEOUT_MS)
   }
+
   plugins.set(pluginName, plugin)
 
   worker.onerror = (event: ErrorEvent) =>
     crash(pluginName, plugin, (event.error instanceof Error && event.error.stack) || event.message)
+  
   // Emitted when the plugin exits its own thread, e.g. with process.exit()
   worker.addEventListener('close', () => crash(pluginName, plugin, 'Plugin worker exited'))
 
-  worker.onmessage = ({ data }: MessageEvent<Request | Reply>) => {
+  worker.onmessage = ({ data }: MessageEvent<PluginRequest | Reply>) => {
     if (plugins.get(pluginName) !== plugin) return
 
     if (data.type === 'reply') {
@@ -89,32 +92,34 @@ const start = (command: Start) => {
   }
 }
 
-const handle = (message: Command | Reply | Event) => {
-  const { id, pluginName } = message
-  if (message.type === 'start') return start(message)
-
-  if (message.type === 'stop') {
-    stop(pluginName, 'Plugin worker stopped')
-    return write({ type: 'reply', id, pluginName })
-  }
-
+const handle = (message: ToHost) => {
+  const { channel, id, pluginName } = message
   const plugin = plugins.get(pluginName)
 
   // Answers to a worker's requests. A replaced worker ignores ids it does not know.
   if (message.type === 'reply' || message.type === 'event') return plugin?.worker.postMessage(message)
 
-  if (!plugin || plugin.startId) {
-    return write({ type: 'reply', id, pluginName, error: `Plugin worker unavailable: ${pluginName}` })
+  // The host runs these itself
+  if (message.type === 'start') return start(message)
+  if (message.type === 'stop') {
+    stop(pluginName, 'Plugin worker stopped')
+    return write({ channel, type: 'reply', id, pluginName })
   }
 
-  plugin.waiting.add(id)
+  if (!plugin || plugin.startId) {
+    return write({ channel, type: 'reply', id, pluginName, error: `Plugin worker unavailable: ${pluginName}` })
+  }
+
+  plugin.waiting.set(id, channel)
   plugin.worker.postMessage(message)
 }
 
 process.stdin.setEncoding('utf8')
+
 let buffer = ''
 process.stdin.on('data', chunk => {
   buffer += chunk
+  
   let index: number
   while ((index = buffer.indexOf('\n')) >= 0) {
     const line = buffer.slice(0, index)
@@ -124,8 +129,9 @@ process.stdin.on('data', chunk => {
     try {
       handle(JSON.parse(line))
     } catch (error) {
-      console.error('Failed to handle message', line, error)
+      console.error('Failed to handle message', error)
     }
   }
 })
+
 process.stdin.on('end', () => process.exit(0))

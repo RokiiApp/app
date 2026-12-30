@@ -14,6 +14,8 @@ export type StoredSetting<T = unknown> = {
     description?: string
     value: T
     options?: { value: string, label: string }[]
+    /** The value is in the OS keyring: `value` is when it was saved, or 0 */
+    secret?: boolean
 }
 
 export interface SettingsStore {
@@ -92,11 +94,19 @@ export const consolidateSettings = (
     definitions: Record<string, Setting>,
     savedSettings: StoredExtensionSettings
 ): StoredExtensionSettings =>
-    Object.fromEntries(Object.values(definitions).map(({ id, label, description, options, defaultValue }) => {
+    Object.fromEntries(Object.values(definitions).map(({ id, label, description, options, defaultValue, secret }) => {
         const savedValue = savedSettings[id]?.value
+
+        // Anything but the time it was saved is dropped, never keeping a secret here
+        if (secret) return [id, { id, label, description, secret, value: typeof savedValue === 'number' ? savedValue : 0 }]
+
         return [id, { id, label, description, options, value: savedValue !== undefined ? savedValue : defaultValue }]
     }))
 
-/** Plain `{ settingId: value }` map, the shape plugins receive everywhere */
+/** Plain `{ settingId: value }` map. Secret settings hold their marker, see `StoredSetting` */
 export const settingValues = (settings: StoredExtensionSettings): Record<string, unknown> =>
     Object.fromEntries(Object.values(settings).map(setting => [setting.id, setting.value]))
+
+/** The settings which apps can read: the secret ones are only for the worker */
+export const publicSettingValues = (settings: StoredExtensionSettings) =>
+    settingValues(Object.fromEntries(Object.entries(settings).filter(([, setting]) => !setting.secret)))

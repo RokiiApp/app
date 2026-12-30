@@ -1,11 +1,11 @@
 import { AppsIndexer } from '@/services/AppsIndexer'
 import { AutoUpdater } from '@/services/AutoUpdater'
-import { PluginHostBridge } from '@/services/plugin-runtime/PluginHostBridge'
+import { startPluginRuntime } from '@/services/plugin-runtime/start'
 import { pluginRepository } from '@/services/plugins/repository'
 import { startPluginUpdater } from '@/services/plugins/updater'
 
 const startServices = async () => {
-  await PluginHostBridge.start()
+  await startPluginRuntime()
   await pluginRepository.init()
   startPluginUpdater()
   void AutoUpdater.tryUpdate()

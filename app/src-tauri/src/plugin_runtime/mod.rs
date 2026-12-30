@@ -1,18 +1,25 @@
 //! Rust side of the plugin runtime.
 //!
 //! Starts the shared Bun host when first needed and passes JSON messages between
-//! it and the webview. It also fails pending requests if the host dies, and only
-//! lets plugin files be loaded from the plugins folder, without symlinks.
+//! it and the webview. It also fails pending requests if the host dies.
+//!
+//! This file is the transport. Each channel has its own: `lifecycle.rs`,
+//! `internal.rs` and `api.rs`. Plugin files are checked in `paths.rs`.
 //!
 //! Set `ROKII_PLUGIN_TRACE=1` to print every message.
 //!
-//! Messages are described in resources/plugin-runtime/messages.ts, the whole
+//! Messages are described in resources/plugin-runtime/protocol/, the whole
 //! runtime in docs/PLUGIN_RUNTIME.md.
+
+pub mod api;
+pub mod internal;
+pub mod lifecycle;
+pub mod paths;
 
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
-use std::path::{Component, Path, PathBuf};
+use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::{
     atomic::{AtomicU64, Ordering},
@@ -51,9 +58,10 @@ struct Host {
 }
 
 impl Host {
-    fn write(&self, message: &Value) -> Result<(), String> {
+    /// `redact` keeps a message which may hold a secret out of the traces.
+    fn write(&self, message: &Value, redact: bool) -> Result<(), String> {
         let line = message.to_string();
-        trace("->", &line);
+        trace("->", if redact { "<redacted>" } else { &line });
         self.writer
             .send(line)
             .map_err(|_| "Bun host stdin closed".to_string())
@@ -84,6 +92,16 @@ impl PluginRuntimeState {
         self.host.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
+    /// Sends a `reply` or `event` to a worker.
+    fn answer(&self, message: &Value, redact: bool) {
+        // Without a host, the worker which asked is gone
+        if let Some(host) = self.host().as_ref() {
+            if let Err(error) = host.write(message, redact) {
+                eprintln!("{error}");
+            }
+        }
+    }
+
     /// Removes the host if it is dead, letting the webview recreate its workers.
     fn discard_host_if(&self, is_dead: impl FnOnce(&mut Host) -> bool) {
         let mut slot = self.host();
@@ -96,7 +114,7 @@ impl PluginRuntimeState {
 
         if dead.is_some() {
             eprintln!("Bun host exited");
-            emit(&self.app, json!({ "type": "exit" }));
+            emit(&self.app, lifecycle::EVENT, json!({ "channel": lifecycle::CHANNEL, "type": "exit" }));
         }
     }
 
@@ -221,7 +239,7 @@ impl PluginRuntimeState {
     }
 
     /// Sends a message to the host, starting it if needed, and waits for its reply.
-    async fn request(&self, mut message: Value) -> Result<Value, String> {
+    async fn request(&self, mut message: Value, redact: bool) -> Result<Value, String> {
         let id = next_id().to_string();
         message["id"] = json!(id);
         let (sender, receiver) = oneshot::channel();
@@ -234,7 +252,7 @@ impl PluginRuntimeState {
                 None => slot.insert(self.spawn_host()?),
             };
             host.waiting.insert(id.clone(), sender);
-            host.write(&message)?;
+            host.write(&message, redact)?;
         }
 
         let kind = message["type"].as_str().unwrap_or_default();
@@ -269,8 +287,8 @@ impl PluginRuntimeState {
     }
 }
 
-fn emit(app: &AppHandle, message: Value) {
-    let _ = app.emit("rokii:plugin-runtime", message);
+fn emit(app: &AppHandle, event: &str, message: Value) {
+    let _ = app.emit(event, message);
 }
 
 /// Splits a stdout line into plugin output and the protocol message that may follow it.
@@ -287,86 +305,43 @@ fn handle_stdout_line(app: &AppHandle, line: &str) {
         eprintln!("[Plugin output] {output}");
     }
     let Some(line) = message else { return };
-    trace("<-", line);
 
     let Ok(message) = serde_json::from_str::<Value>(line) else {
         eprintln!("Malformed Bun host JSON: {line}");
         return;
     };
 
-    match message["type"].as_str() {
-        Some("reply") => app.state::<PluginRuntimeState>().resolve(message),
-        Some("request" | "exit") => emit(app, message),
+    match (message["channel"].as_str(), message["type"].as_str()) {
+        (Some(api::CHANNEL), Some("request")) => return api::handle_request(app, line, message),
+        _ => trace("<-", line),
+    }
+
+    match (message["channel"].as_str(), message["type"].as_str()) {
+        (_, Some("reply")) => app.state::<PluginRuntimeState>().resolve(message),
+        (Some(internal::CHANNEL), Some("callApp")) => emit(app, internal::EVENT, message),
+        (Some(lifecycle::CHANNEL), Some("exit")) => emit(app, lifecycle::EVENT, message),
         _ => eprintln!("Unknown Bun host message: {line}"),
     }
 }
 
-/// Validates that `path` is a real file or folder inside the plugins folder, without symlinks.
-fn resolve_plugin_path(plugins_dir: &Path, path: &str) -> Result<PathBuf, String> {
-    let target = Path::new(path);
-    let relative = target
-        .strip_prefix(plugins_dir)
-        .map_err(|_| "Plugin file path is outside the plugins directory")?;
-
-    let mut current = plugins_dir.to_path_buf();
-    for component in relative.components() {
-        let Component::Normal(part) = component else {
-            return Err("Plugin file path is outside the plugins directory".into());
-        };
-        current.push(part);
-        let metadata = std::fs::symlink_metadata(&current).map_err(|e| e.to_string())?;
-        if metadata.file_type().is_symlink() {
-            return Err("Refusing to follow plugin symlink".into());
-        }
-    }
-    Ok(current)
-}
-
-fn plugins_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("plugins"))
-}
-
-/// A command for a plugin. Resolves with the result of its reply.
+/// The answer to what a worker asked, on the `api` or `internal` channel: a
+/// `reply`, or an `event` before it.
 #[tauri::command]
-pub async fn plugin_runtime_request(
-    app: AppHandle,
-    state: tauri::State<'_, PluginRuntimeState>,
-    mut message: Value,
-) -> Result<Value, String> {
-    match message["type"].as_str() {
-        Some("start") => {
-            let module_path = message["modulePath"]
-                .as_str()
-                .ok_or("Missing plugin worker path")?;
-            let resolved = resolve_plugin_path(&plugins_dir(&app)?, module_path)?;
-            message["modulePath"] = json!(resolved);
-        }
-        Some("stop" | "search" | "call" | "select") => {}
-        _ => return Err(format!("Unsupported plugin runtime command: {}", message["type"])),
-    }
-    state.request(message).await
-}
-
-/// A `reply` or `event` for a request of a worker.
-#[tauri::command]
-pub fn plugin_runtime_answer(
+pub fn plugin_reply(
     state: tauri::State<'_, PluginRuntimeState>,
     message: Value,
 ) -> Result<(), String> {
-    if !matches!(message["type"].as_str(), Some("reply" | "event")) {
-        return Err(format!("Unsupported plugin runtime answer: {}", message["type"]));
+    let channel = message["channel"].as_str();
+    if !matches!(channel, Some(api::CHANNEL | internal::CHANNEL))
+        || !matches!(message["type"].as_str(), Some("reply" | "event"))
+    {
+        return Err(format!("Unsupported plugin reply: {}", message["type"]));
     }
     // Without a host, the worker which asked is gone
     match state.host().as_ref() {
-        Some(host) => host.write(&message),
+        Some(host) => host.write(&message, false),
         None => Ok(()),
     }
-}
-
-#[tauri::command]
-pub fn plugin_runtime_read_file(app: AppHandle, path: String) -> Result<String, String> {
-    let resolved = resolve_plugin_path(&plugins_dir(&app)?, &path)?;
-    std::fs::read_to_string(resolved).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -378,26 +353,5 @@ mod tests {
         let forged = r#"{"type":"request","id":"1"}"#;
         assert_eq!(split_protocol_line(forged), (forged, None));
         assert_eq!(split_protocol_line("partial \u{1e}rokii:{}"), ("partial ", Some("{}")));
-    }
-
-    #[test]
-    fn plugin_paths_cannot_leave_the_plugins_folder() {
-        let root = std::env::temp_dir().join(format!("rokii-paths-{}", std::process::id()));
-        let plugins = root.join("plugins");
-        std::fs::create_dir_all(plugins.join("a/dist")).unwrap();
-        std::fs::write(plugins.join("a/dist/worker.js"), "").unwrap();
-        std::fs::write(root.join("outside.js"), "").unwrap();
-
-        let resolve = |path: PathBuf| resolve_plugin_path(&plugins, path.to_str().unwrap());
-        assert!(resolve(plugins.join("a/dist/worker.js")).is_ok());
-        assert!(resolve(root.join("outside.js")).is_err());
-        assert!(resolve(plugins.join("a/../../outside.js")).is_err());
-
-        std::os::unix::fs::symlink(root.join("outside.js"), plugins.join("a/link.js")).unwrap();
-        std::os::unix::fs::symlink(plugins.join("a"), plugins.join("b")).unwrap();
-        assert!(resolve(plugins.join("a/link.js")).is_err());
-        assert!(resolve(plugins.join("b/dist/worker.js")).is_err());
-
-        std::fs::remove_dir_all(root).unwrap();
     }
 }

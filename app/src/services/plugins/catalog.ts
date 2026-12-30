@@ -1,12 +1,9 @@
 /** Every plugin Rokii knows about: published in npm, installed or being developed */
-import { join } from '@tauri-apps/api/path'
-import { readDir } from '@tauri-apps/plugin-fs'
 import { fetch } from '@tauri-apps/plugin-http'
 import compareVersions from 'semver/functions/gt'
 import { isApiVersionSupported } from '@/common/apiVersion'
-import { PLUGINS_PATH } from '@/common/paths'
 import { NPM_API_BASE } from './npm'
-import { deleteScope, readDependencies, readJson } from './packageJson'
+import { PLUGIN_SCOPE, readInstalledIds, readPackageJson, toPackageName } from './installed'
 
 export type PluginInfo = {
   name: string
@@ -23,7 +20,6 @@ export type PluginInfo = {
 /** Plugins to hide, e.g. republished under our scope. Must match the `name` of their package.json */
 const BLACKLIST: readonly string[] = []
 
-const SCOPE = '@rokii-plugins'
 const SEARCH_URL = `${NPM_API_BASE}-/v1/search?text=rokii&scope:rokii-plugins&size=250`
 
 type SearchResponse = {
@@ -33,7 +29,12 @@ type SearchResponse = {
   }[]
 }
 
-type PackageManifest = { minimumApiVersion?: unknown, rokii?: { minimumApiVersion?: unknown } }
+type PackageManifest = {
+  version?: string
+  private?: boolean
+  minimumApiVersion?: unknown
+  rokii?: { minimumApiVersion?: unknown }
+}
 
 const getMinimumApiVersion = (manifest: PackageManifest) => {
   const version = manifest.rokii?.minimumApiVersion ?? manifest.minimumApiVersion
@@ -46,7 +47,7 @@ const getPublishedPlugins = async () => {
   try {
     const { objects }: SearchResponse = await fetch(SEARCH_URL).then(res => res.json())
     const plugins = objects
-      .filter(({ package: pkg }) => pkg.name.startsWith(`${SCOPE}/`))
+      .filter(({ package: pkg }) => pkg.name.startsWith(`${PLUGIN_SCOPE}/`))
       .toSorted((a, b) => b.score.detail.popularity - a.score.detail.popularity)
 
     return await Promise.all(plugins.map(async ({ package: { name, version, description } }) => {
@@ -68,53 +69,39 @@ const getPublishedPlugins = async () => {
 }
 
 const getInstalledPlugins = async () => {
-  const dependencies = await readDependencies().catch(err => {
+  const ids = await readInstalledIds().catch(err => {
     console.log(err)
-    return {}
+    return []
   })
 
-  return Promise.all(Object.entries<string>(dependencies).map(async ([name, installedVersion]) => {
+  return Promise.all(ids.map(async id => {
     // An installed plugin without package metadata is not supported
-    const minimumApiVersion = await join(PLUGINS_PATH, deleteScope(name), 'package.json')
-      .then(path => readJson<PackageManifest>(path))
-      .then(getMinimumApiVersion)
-      .catch(() => null)
+    const manifest = await readPackageJson<PackageManifest>(id).catch(() => null)
 
-    return { name, installedVersion, minimumApiVersion }
+    return {
+      name: toPackageName(id),
+      installedVersion: manifest?.version ?? '0.0.0',
+      minimumApiVersion: manifest ? getMinimumApiVersion(manifest) : null,
+      // npm does not publish private packages: it was copied here to develop it
+      isDebugging: manifest?.private === true
+    }
   }))
-}
-
-/** Plugins being developed are symlinked into the plugins folder, maybe inside a scope folder */
-const getDebuggingPluginNames = async () => {
-  const entries = await readDir(PLUGINS_PATH)
-  const scopes = entries.filter(entry => entry.isDirectory && entry.name.startsWith('@'))
-
-  const scoped = await Promise.all(scopes.map(async scope => {
-    const children = await readDir(await join(PLUGINS_PATH, scope.name)).catch(() => [])
-    return children.filter(entry => entry.isSymlink).map(entry => `${scope.name}/${entry.name}`)
-  }))
-
-  return [...entries.filter(entry => entry.isSymlink).map(entry => entry.name), ...scoped.flat()]
 }
 
 export const getPlugins = async (): Promise<PluginInfo[]> => {
-  const [published, installed, debugging] = await Promise.all([
-    getPublishedPlugins(),
-    getInstalledPlugins(),
-    getDebuggingPluginNames()
-  ])
+  const [published, installed] = await Promise.all([getPublishedPlugins(), getInstalledPlugins()])
 
   const plugins = new Map<string, PluginInfo>()
 
   // Installed plugins go first, to be listed also when offline
-  for (const { name, installedVersion, minimumApiVersion } of installed) {
+  for (const { name, installedVersion, minimumApiVersion, isDebugging } of installed) {
     plugins.set(name, {
       name,
       description: '',
       lastVersion: installedVersion,
       minimumApiVersion,
       isSupported: isApiVersionSupported(minimumApiVersion),
-      isDebugging: false,
+      isDebugging,
       isInstalled: true,
       installedVersion,
       updateAvailable: false
@@ -123,6 +110,8 @@ export const getPlugins = async (): Promise<PluginInfo[]> => {
 
   for (const { name, description, lastVersion, minimumApiVersion } of published) {
     const current = plugins.get(name)
+    // A published version never replaces the one being developed
+    if (current?.isDebugging) continue
     const supported = isApiVersionSupported(minimumApiVersion)
 
     plugins.set(name, {
@@ -135,24 +124,6 @@ export const getPlugins = async (): Promise<PluginInfo[]> => {
       isInstalled: current?.isInstalled ?? false,
       installedVersion: current?.installedVersion ?? null,
       updateAvailable: !!current && supported && compareVersions(lastVersion, current.installedVersion!)
-    })
-  }
-
-  console.log('Debugging Plugins: ', debugging)
-
-  // They replace any published or installed plugin of the same name
-  for (const name of debugging) {
-    plugins.delete(name)
-    plugins.set(name, {
-      name,
-      description: '',
-      lastVersion: 'dev',
-      minimumApiVersion: null,
-      isSupported: true,
-      isDebugging: true,
-      isInstalled: false,
-      installedVersion: 'dev',
-      updateAvailable: false
     })
   }
 

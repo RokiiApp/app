@@ -1,5 +1,5 @@
 {
-  "name": "shell",
+  "name": "@rokii-plugins/shell",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,6 @@
   },
   "rokii": {
     "minimumApiVersion": "0.9.0",
-    "icon": "",
     "worker": "./dist/worker.js",
     "apps": [
       {

@@ -13,6 +13,11 @@ export type Setting<T = unknown> = {
   defaultValue: T
   /** Turns a text setting into a select */
   options?: { value: string, label: string }[]
+  /**
+   * A text setting kept encrypted, such as a token. Only your worker receives its
+   * value, which is `''` until the user saves one. It has no default.
+   */
+  secret?: boolean
 }
 
 /** An app declared in the manifest of a plugin */

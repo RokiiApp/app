@@ -3,7 +3,7 @@
  * and the app are typed against it.
  *
  * To add one: list it here, add its functions in `../capabilities/<domain>.ts` and
- * its handler in the app, in `services/plugin-runtime/capabilities/<domain>.ts`.
+ * its handler in the app, in `services/plugin-runtime/api/capabilities/<domain>.ts`.
  */
 import type { CommandOutput, CommandResult, CommandSpawnOptions, ToastInput } from './types'
 

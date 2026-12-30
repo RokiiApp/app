@@ -29,11 +29,11 @@ export const toResult = (item: Item, extension: string, extensionIcon?: string):
 })
 
 export const selectResult = async (result: Result, event: Event | SyntheticEvent, term: string) => {
-  if (result.app) {
+  if (result.open) {
     useNavigationStore.getState().open({
       extensionName: result.extension,
-      appId: result.app,
-      props: result.props,
+      appId: result.open.app,
+      props: result.open.props,
       previousTerm: term
     })
     return

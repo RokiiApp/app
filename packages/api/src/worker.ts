@@ -4,8 +4,9 @@ import { createRemote } from './shared/remote'
 import type { Methods, PluginDefinition } from './shared/types'
 
 export * from './capabilities'
+export { secrets } from './secrets'
 export type { WorkerBridge } from './shared/bridge'
-export type { IconPath, Item, Methods, PluginDefinition, Remote, SearchResults } from './shared/types'
+export type { IconPath, Item, ItemAction, ItemDetails, Methods, PluginDefinition, Remote, SearchResults } from './shared/types'
 
 /** The default export of a worker */
 export const definePlugin = <M extends Methods>(plugin: PluginDefinition<M>) => plugin

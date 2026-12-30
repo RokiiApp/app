@@ -1,11 +1,13 @@
-import type { Item as PluginItem } from '@rokii/api/worker'
+import type { ItemAction, ItemDetails } from '@rokii/api/worker'
 import type { SyntheticEvent } from 'react'
 
 /**
  * A row of the launcher, as provided by Rokii itself or by a plugin.
- * Same as the items of plugins, except for what happens on selection.
+ * Same as the items of plugins, except that functions run in the webview.
  */
-export type Item = Omit<PluginItem, 'onSelect' | 'keepOpen' | 'icon'> & {
+export type Item = Omit<ItemDetails, 'icon'> & {
+  /** App of the plugin to open on selection */
+  open?: Extract<ItemAction, { open: object }>['open']
   /** URL of an image. Plugins declare a path, which Rokii turns into one. */
   icon?: string
   /** Page of Rokii to open on selection */

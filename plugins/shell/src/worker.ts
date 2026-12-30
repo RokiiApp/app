@@ -4,19 +4,15 @@ export default definePlugin({
   search: term => {
     const command = term.trim()
 
-    if (!command) {
-      return [{
-        title: 'Type a shell command',
-        subtitle: 'The command is executed through the Rokii shell API'
-      }]
-    }
+    if (!command) return []
 
     return [{
       id: 'shell-command',
-      title: command,
+      title: `Execute "${command}" in shell`,
       subtitle: 'Select to open a live shell console',
-      app: 'shell-console',
-      props: { command }
+      autocomplete: term,
+      fallback: true,
+      open: { app: 'shell-console', props: { command } }
     }]
   }
 })

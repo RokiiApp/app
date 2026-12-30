@@ -10,10 +10,13 @@
 
 ## Running the app locally
 
+Rokii only supports Linux x86_64.
+
 ### Prerequisites
 
-Rokii has been built using [Tauri v1](https://tauri.app),
-so you will need to follow their [requisites](https://tauri.app/v1/guides/getting-started/prerequisites).
+- The [Tauri v2 prerequisites](https://v2.tauri.app/start/prerequisites/),
+  which include Rust and the system libraries.
+- [Node.js](https://nodejs.org) 24 or newer and [pnpm](https://pnpm.io).
 
 Once you meet the requirements, you can clone the repository with:
 
@@ -29,13 +32,20 @@ pnpm i
 
 ### Running the app
 
-Once you have installed the dependencies, you can run the app with:
+Build the packages which the app uses, then run it:
 
 ```bash
-pnpm tauri dev
+pnpm turbo package:build
+cd app
+pnpm app:dev
 ```
 
+The first run downloads the Bun binary bundled with the app.
+
 ## 🚀 Development
+
+For how the app works, including the plugin runtime, read the
+[architecture overview](docs/ARCHITECTURE.md).
 
 ### Project structure
 
@@ -45,7 +55,7 @@ located in the `packages` directory.
 
 #### `app`
 
-This directory contains the main Rokii app. The app is built using [Tauri](https://tauri.app),
+This directory contains the main Rokii app. The app is built using [Tauri v2](https://tauri.app),
 which is a framework for building desktop apps with web technologies.
 The frontend is built using [react](https://reactjs.org), and the backend is built
 using [rust](https://www.rust-lang.org).
@@ -60,8 +70,13 @@ Following the Tauri conventions, the code is split into two directories:
 This directory contains the rest of the packages, which are:
 
 - `@rokii/api`: Types and utilities for the Rokii API (the one exposed to extensions)
+- `@rokii/build`: The `rokii-build` command, which builds extensions.
 - `@rokii/ui`: Shared components and styles used in the app.
 - `@rokii/utils`: This package contains the shared utilities used in the app.
+
+#### `plugins`
+
+Extensions developed in this repository.
 
 ## ⚖️ License
 

@@ -79,8 +79,12 @@ that declares one. The worker executes plugin logic and native operations.
 Plugins must always live in the appdata plugins folder:
 
 ```text
-<appdata>/app.rokii.dev/plugins/<extensionName>
+<appdata>/app.rokii.dev/plugins/<id>
 ```
+
+Every plugin is an npm package named `@rokii-plugins/<id>`. The id is unique, as
+npm only lets one package have that name, and a plugin whose `name` does not match
+its folder is not loaded. The folders are the list of installed plugins.
 
 The plugin build development package:
 
@@ -90,8 +94,6 @@ The plugin build development package:
 - Updates the appdata copy.
 - Never creates a symlink.
 - Never loads the plugin from the developer source folder.
-
-The appdata plugin package.json dependency points to the appdata copy.
 
 The runtime must never follow or resolve a symlink. A plugin path outside
 appdata is invalid.
@@ -119,7 +121,7 @@ stream events before its result, as `shell.run` does with output.
 
 To add one: list it in the protocol, add its functions in
 `packages/api/src/capabilities/<domain>.ts` and its handler in
-`app/src/services/plugin-runtime/capabilities/<domain>.ts`. The app does not
+`app/src/services/plugin-runtime/api/capabilities/<domain>.ts`. The app does not
 compile while a capability has no handler. Nothing in Rust or the Bun host
 changes.
 
@@ -155,7 +157,7 @@ directly — no Bun worker is spawned just to inspect metadata.
 
 ```json
 {
-  "name": "my-plugin",
+  "name": "@rokii-plugins/my-plugin",
   "rokii": {
     "minimumApiVersion": "0.9.0",
     "icon": "./assets/icon.png",
@@ -167,7 +169,7 @@ directly — no Bun worker is spawned just to inspect metadata.
         "subtitle": "Open my custom app view",
         "keywords": ["my", "app"],
         "path": "./dist/my-app.js",
-        "indexed": false // this entry is not indexed by the discovery module, the worker can open it with an item which has `app`
+        "indexed": false // this entry is not indexed by the discovery module, the worker can open it with an item which has `open`
       }
     ],
     "settings": {}
@@ -261,8 +263,13 @@ calling `cargo` directly.
 
 ## Webview side
 
-- `PluginHostBridge` handles the calls of workers.
-- `rendererBridge` creates the bridge of each app and keeps what it exposes.
+In `app/src/services/plugin-runtime`, with one module per
+[channel](ARCHITECTURE.md#three-kinds-of-communication):
+
+- `lifecycle.ts` starts, stops and drives workers.
+- `internal.ts` handles the calls between apps and their worker.
+- `api/` handles the requests of workers, and holds the capabilities.
+- `rendererBridge.ts` creates the bridge of each app.
 - `ExternalPluginProxy` manages the worker and loads the apps of one plugin.
 - `ExtensionsRepository` loads, reloads, removes and restarts plugins.
 
@@ -325,7 +332,6 @@ The development build package:
 - Copies dist output.
 - Watches source changes.
 - Updates appdata copy.
-- Updates appdata package.json dependency.
 - Never creates symlink.
 - Never removes appdata copy on exit.
 

@@ -18,6 +18,7 @@ type BaseBridge = {
 export type WorkerBridge = BaseBridge & {
   environment: 'worker'
   callApp: (method: string, args: unknown[]) => Promise<unknown>
+  secrets: (operation: 'get' | 'set' | 'delete', args: string[]) => Promise<unknown>
 }
 
 export type RendererBridge = BaseBridge & {

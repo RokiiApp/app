@@ -6,7 +6,7 @@ import { PLUGIN_WORKER_EXIT_EVENT, REFRESH_RESULTS_EVENT } from '@/services/plug
 import type { ExternalPluginProxy } from '@/services/plugin-runtime/ExternalPluginProxy'
 import { consolidateSettings, settingValues, useExtensionSettings } from '@/stores/ExtensionSettingsStore'
 import { loadPlugin } from './loadPlugin'
-import { deleteScope, ensurePluginsFolder, readDependencies } from './packageJson'
+import { ensurePluginsFolder, readInstalledIds } from './installed'
 import { watchPluginsFolder } from './watcher'
 
 /** Time without changes before a restart caused by editing settings */
@@ -33,12 +33,7 @@ class PluginRepository {
     await this.loadInstalled()
     useExtensionSettings.subscribe(() => this.onSettingsChanged())
 
-    void watchPluginsFolder(entry => {
-      // The list of installed plugins changed: any of them may be affected
-      const isList = entry === 'package.json'
-      const names = isList ? Object.keys(this.plugins) : [entry]
-      for (const name of names) this.enqueue(name, () => this.reconcile(name, !isList))
-    })
+    void watchPluginsFolder(name => this.enqueue(name, () => this.reconcile(name)))
   }
 
   get(name: string) {
@@ -61,14 +56,11 @@ class PluginRepository {
     this.queues.set(name, next)
   }
 
-  /** Makes the loaded plugin match what is on disk. `filesChanged` reloads it if it is loaded */
-  private async reconcile(name: string, filesChanged: boolean) {
+  /** Makes the loaded plugin match what is on disk */
+  private async reconcile(name: string) {
     if (reservedNames.has(name)) return
 
     const isPresent = await exists(await join(PLUGINS_PATH, name))
-    // Installing or removing a plugin must not restart the others
-    if (isPresent && !filesChanged && this.plugins[name]) return
-
     const next = isPresent ? await loadPlugin(name) : null
 
     if (next) {
@@ -79,34 +71,19 @@ class PluginRepository {
     }
 
     // Unreadable but present: most likely a half written update, keep what is running
-    const isInstalled = await this.isInstalled(name)
-    if (isPresent && isInstalled) return
-
-    if (this.plugins[name]) {
+    if (!isPresent && this.plugins[name]) {
       console.log('[PluginRepository] - Plugin removed: ', name)
       await this.unload(name)
-    }
-
-    // Settings are only forgotten on uninstall, not while files are being replaced
-    if (!isInstalled) useExtensionSettings.getState().deleteAllFromExtension(name)
-  }
-
-  private async isInstalled(name: string) {
-    try {
-      return Object.keys(await readDependencies()).map(deleteScope).includes(name)
-    } catch {
-      // Being written right now: assume nothing was uninstalled
-      return true
     }
   }
 
   private async loadInstalled() {
-    const dependencies = await readDependencies().catch(error => {
+    const ids = await readInstalledIds().catch(error => {
       console.log(error)
-      return {}
+      return []
     })
 
-    const plugins = await Promise.all(Object.keys(dependencies).map(name => loadPlugin(deleteScope(name))))
+    const plugins = await Promise.all(ids.map(loadPlugin))
 
     for (const plugin of plugins) {
       if (!plugin) continue
