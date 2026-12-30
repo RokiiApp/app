@@ -6,6 +6,7 @@ mod toggle_window_visibility;
 mod linux_session;
 mod plugin_runtime;
 mod secrets;
+mod stt;
 
 use tauri_plugin_autostart::MacosLauncher;
 
@@ -22,6 +23,7 @@ use plugin_runtime::internal::plugin_worker_call;
 use plugin_runtime::lifecycle::plugin_lifecycle_command;
 use plugin_runtime::paths::plugin_runtime_read_file;
 use secrets::{plugin_secret_setting_set, plugin_secrets_clear};
+use stt::{stt_stop, stt_stop_all, stt_transcribe, SttState};
 
 #[derive(Clone, serde::Serialize)]
 struct Payload {
@@ -35,6 +37,7 @@ fn main() {
     tauri::Builder::default()
         .setup(move |app| {
             app.manage(PluginRuntimeState::new(app.handle().clone()));
+            app.manage(SttState::default());
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
                 let _ = window.center();
@@ -87,7 +90,10 @@ fn main() {
             plugin_reply,
             plugin_runtime_read_file,
             plugin_secrets_clear,
-            plugin_secret_setting_set
+            plugin_secret_setting_set,
+            stt_transcribe,
+            stt_stop,
+            stt_stop_all
         ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");

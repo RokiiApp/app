@@ -4292,9 +4292,11 @@ name = "rokii"
 version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
+ "flate2",
  "keyring",
  "serde",
  "serde_json",
+ "sha2",
  "systemicons",
  "tauri",
  "tauri-build",
@@ -4309,6 +4311,7 @@ dependencies = [
  "tauri-plugin-shell",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
+ "tinyasr",
  "tokio",
 ]
 
@@ -5692,6 +5695,11 @@ dependencies = [
  "num-conv",
  "time-core",
 ]
+
+[[package]]
+name = "tinyasr"
+version = "0.1.0"
+source = "git+https://github.com/dkaraush/tinyasr?rev=c2e03f26442ab2e4b9e14c3919a85eede2f86d84#c2e03f26442ab2e4b9e14c3919a85eede2f86d84"
 
 [[package]]
 name = "tinystr"

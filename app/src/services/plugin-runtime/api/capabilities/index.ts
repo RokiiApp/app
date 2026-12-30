@@ -3,6 +3,7 @@ import { appsHandlers } from './apps'
 import { clipboardHandlers } from './clipboard'
 import { launcherHandlers } from './launcher'
 import { shellHandlers } from './shell'
+import { sttHandlers } from './stt'
 import { systemHandlers } from './system'
 import { toastHandlers } from './toast'
 import type { CallContext, CapabilityHandlers } from './types'
@@ -13,6 +14,7 @@ const handlers: CapabilityHandlers = {
   ...clipboardHandlers,
   ...launcherHandlers,
   ...shellHandlers,
+  ...sttHandlers,
   ...systemHandlers,
   ...toastHandlers
 }

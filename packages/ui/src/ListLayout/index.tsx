@@ -37,6 +37,8 @@ export interface ListProps {
   canGoBack?: boolean
   selectOnShow?: boolean
   sidebar?: React.ReactNode
+  /** Shown at the right of the search bar */
+  searchBarEnd?: React.ReactNode
   children: React.ReactNode
 }
 
@@ -51,6 +53,7 @@ export const ListLayout = ({
   canGoBack,
   selectOnShow = false,
   sidebar,
+  searchBarEnd,
   children
 }: ListProps) => {
   const [internalText, setInternalText] = useState('')
@@ -80,6 +83,13 @@ export const ListLayout = ({
       const detail = (event as CustomEvent<string>).detail
       if (typeof detail === 'string') {
         handleChange(detail)
+        // A long term set from code would stay scrolled at its start. Waits for it to be rendered
+        requestAnimationFrame(() => {
+          const input = inputRef.current
+          if (!input) return
+          input.setSelectionRange(input.value.length, input.value.length)
+          input.scrollLeft = input.scrollWidth
+        })
       }
     }
     const handleFocusInput = () => {
@@ -158,6 +168,7 @@ export const ListLayout = ({
                 onChange={(event) => handleChange(event.target.value)}
               />
             </div>
+            {searchBarEnd}
           </div>
         </section>
       )}

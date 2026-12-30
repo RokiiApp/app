@@ -29,6 +29,7 @@
     ],
     "linux": {
       "deb": {
+        "depends": ["alsa-utils"],
         "desktopTemplate": "resources/rokii.desktop"
       },
       "rpm": {

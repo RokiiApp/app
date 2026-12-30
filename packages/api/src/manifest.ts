@@ -4,7 +4,7 @@ import type { IconPath } from './shared/types'
 export type { IconPath }
 
 /** Version of the plugin API described by this package */
-export const API_VERSION = '0.9.0'
+export const API_VERSION = '0.10.0'
 
 export type Setting<T = unknown> = {
   id: string

@@ -5,7 +5,7 @@
  * To add one: list it here, add its functions in `../capabilities/<domain>.ts` and
  * its handler in the app, in `services/plugin-runtime/api/capabilities/<domain>.ts`.
  */
-import type { CommandOutput, CommandResult, CommandSpawnOptions, ToastInput } from './types'
+import type { CommandOutput, CommandResult, CommandSpawnOptions, ToastInput, TranscriptionEvent } from './types'
 
 /** `Event` is what the capability sends while it runs, for streamed results */
 type Capability<Args extends unknown[], Result = void, Event = never> = {
@@ -24,6 +24,8 @@ export type Protocol = {
   'launcher.clearSearchBar': Capability<[]>
   'launcher.refresh': Capability<[]>
   'shell.run': Capability<[command: string, options: CommandSpawnOptions], CommandResult, CommandOutput>
+  'stt.startTranscribing': Capability<[language?: string], string, TranscriptionEvent>
+  'stt.endTranscribing': Capability<[], string>
   'system.openUrl': Capability<[url: string]>
   'system.revealPath': Capability<[path: string]>
   'toast.show': Capability<[toast: ToastInput]>

@@ -133,6 +133,7 @@ and apps.
 | `launcher` | `hide()`, `setSearchTerm(term)`, `focusSearchBar()`, `clearSearchBar()`, `refresh()` (runs `search` again) |
 | `settings` | `get()` |
 | `shell` | `run(command, { cwd, env, onStdout, onStderr })` |
+| `stt` | `startTranscribing({ language, onText, onEvent })`, `endTranscribing()` (see [Speech to text](#speech-to-text)) |
 | `system` | `openUrl(url)`, `revealPath(path)` |
 | `toast` | `show(message or { message, title, type, duration })` |
 
@@ -142,6 +143,26 @@ import { shell, toast } from '@rokii/api/worker'
 const { code, stdout } = await shell.run('git status', { onStdout: console.log })
 await toast.show({ message: stdout, type: code === 0 ? 'success' : 'error' })
 ```
+
+### Speech to text
+
+Transcribes the microphone on the computer of the user. It needs API 0.10.0.
+
+```ts
+import { stt } from '@rokii/api/renderer'
+
+const result = stt.startTranscribing({
+  onText: text => { input.value = text } // everything said so far
+})
+
+// Later, such as on a click. `result` resolves with the same final text
+const text = await stt.endTranscribing()
+```
+
+The language defaults to the locale of the user, and to English if it has no
+model. The first use of a language downloads its model (about 35 MB), reported
+to `onEvent` as `downloading`. A transcription also ends when Rokii hides, your
+app closes or after two minutes.
 
 ## Secrets
 

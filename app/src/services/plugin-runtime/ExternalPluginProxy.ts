@@ -12,6 +12,7 @@ import type { AppContext, AppRender, RendererBridge } from '@rokii/api/renderer'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import type { Item } from '@/common/item'
 import type { PluginAppManifest, PluginManifest, Setting } from '@rokii/api/manifest'
+import { SpeechToText } from '@/services/SpeechToText'
 import { readPluginFile } from './files'
 import { pluginLifecycle } from './lifecycle'
 import { createAppBridge } from './rendererBridge'
@@ -146,6 +147,7 @@ export class ExternalPluginProxy {
       return () => {
         if (typeof cleanup === 'function') cleanup()
         deactivate()
+        void SpeechToText.end(this.name).catch(console.error)
         style.remove()
       }
     }

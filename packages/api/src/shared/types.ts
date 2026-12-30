@@ -123,3 +123,20 @@ export type CommandResult = {
   stdout: string
   stderr: string
 }
+
+/** What a transcription reports while it runs */
+export type TranscriptionEvent =
+  /** The speech model of the language is downloading, `progress` from 0 to 1 */
+  | { type: 'downloading', progress: number }
+  /** The microphone is recording */
+  | { type: 'listening' }
+  /** `text` is everything heard so far, and `committed` the part which will not change */
+  | { type: 'text', text: string, committed: string }
+
+export type TranscriptionOptions = {
+  /** Spoken language, such as "es" or "es-ES". Defaults to the locale of the user, then to English */
+  language?: string
+  /** Called as words are heard, with everything said so far */
+  onText?: (text: string, committed: string) => void
+  onEvent?: (event: TranscriptionEvent) => void
+}

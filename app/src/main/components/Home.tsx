@@ -6,6 +6,7 @@ import { useAutocomplete } from '@/main/hooks/useAutocomplete'
 import { useGlobalResultsStore } from '@/stores/GlobalResultsStore'
 import { useInputStore } from '@/stores/InputStore'
 import { useRokiiSettings } from '@/stores/rokii-settings'
+import { MicButton } from './MicButton'
 
 // Declared outside of the component: a new function on each render would reset the selection
 const getGroup = (result: Result) => result.fallback ? 'Other' : undefined
@@ -26,6 +27,7 @@ export const Home = () => {
       onSearchTextChange={updateTerm}
       autocompleteText={autocompleteText}
       selectOnShow={selectOnShow.value}
+      searchBarEnd={<MicButton />}
     >
       <ResultsList
         items={results}

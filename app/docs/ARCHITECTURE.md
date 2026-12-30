@@ -224,6 +224,11 @@ commands:
 | `plugin_runtime_read_file` | `plugin_runtime/paths.rs` | Read a file of the plugins folder |
 | `plugin_secret_setting_set` | `secrets.rs` | Save a secret setting |
 | `plugin_secrets_clear` | `secrets.rs` | Forget the secrets of a plugin |
+| `stt_transcribe`, `stt_stop`, `stt_stop_all` | `stt/mod.rs` | Speech to text |
+
+Speech to text runs in Rust with [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR).
+It records with `parec`, `arecord` or `pw-record`, and downloads the model of a
+language on first use, verified by its checksum. Audio never leaves the computer.
 
 What the frontend may do through Tauri is listed in
 [`capabilities/core.json`](../src-tauri/capabilities/core.json).
@@ -542,6 +547,7 @@ by a published version.
 | Plugin settings | Webview `localStorage`, key `extension-settings` |
 | Plugin secrets | OS keyring, one entry per plugin |
 | Installed plugins | `<appdata>/app.rokii.dev/plugins/` |
+| Speech models | `<appdata>/app.rokii.dev/stt/` |
 
 **Plugins are fully trusted.** Their apps run in the main webview and their
 workers have the access of the user. Separate workers give stability, not

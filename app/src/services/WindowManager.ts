@@ -26,6 +26,8 @@ const setShortcutStatus = (status: ShortcutStatus) => {
 
 const WindowManager = {
     hide() {
+        // The microphone must not record out of sight
+        void invoke('stt_stop_all')
         return currentWindow.hide()
     },
 
