@@ -220,7 +220,11 @@ it can wait for events and run long tasks.
 `onSelect` functions stay in the worker: the webview gets an id, and sends it
 back when the item is selected. They are forgotten on the next search.
 
-Returned items are shown as they are, without filtering them by the term.
+Rokii decides which items are listed: those matching the term by their title,
+their keywords or the name of the plugin. A keyword also matches when followed
+by arguments. Items with `alwaysShow` are listed even if they don't match, such
+as a calculation. Items with `fallback` take any term as input: they are listed
+below the matches, whenever the term is not empty.
 
 `launcher.refresh()` makes Rokii call `search` again, for example after a login.
 

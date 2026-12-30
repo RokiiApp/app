@@ -1,10 +1,14 @@
 import { useMemo } from 'react'
 import { ListItem, ListLayout, ResultsList, setSearchTerm } from '@rokii/ui'
-import { matchesTerm, selectResult } from '@/entities/result'
+import { filterResults } from '@/entities/matching'
+import { selectResult, type Result } from '@/entities/result'
 import { useAutocomplete } from '@/main/hooks/useAutocomplete'
 import { useGlobalResultsStore } from '@/stores/GlobalResultsStore'
 import { useInputStore } from '@/stores/InputStore'
 import { useRokiiSettings } from '@/stores/rokii-settings'
+
+// Declared outside of the component: a new function on each render would reset the selection
+const getGroup = (result: Result) => result.fallback ? 'Other' : undefined
 
 export const Home = () => {
   const actions = useGlobalResultsStore(s => s.actions)
@@ -14,7 +18,7 @@ export const Home = () => {
   const selectOnShow = useRokiiSettings(s => s.selectOnShow)
   const { value: autocompleteText, requestAutocomplete } = useAutocomplete()
 
-  const results = useMemo(() => actions.filter(result => matchesTerm(result, term)), [actions, term])
+  const results = useMemo(() => filterResults(actions, term), [actions, term])
 
   return (
     <ListLayout
@@ -26,9 +30,13 @@ export const Home = () => {
       <ResultsList
         items={results}
         getItemKey={(result) => result.id}
-        onAutocomplete={(result) => setSearchTerm(result.autocomplete)}
+        getItemGroup={getGroup}
+        onAutocomplete={({ autocomplete }) => {
+          // What was typed after it, such as arguments, must not be erased
+          if (!term.toLowerCase().startsWith(autocomplete.toLowerCase())) setSearchTerm(autocomplete)
+        }}
         onSelectionChange={(result) => {
-          if (result) requestAutocomplete(result.autocomplete)
+          requestAutocomplete(result?.autocomplete ?? '')
         }}
         onSelect={(result, _index, event) => {
           // Opening a view leaves the home list: start over when coming back

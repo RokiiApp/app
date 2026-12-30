@@ -125,6 +125,20 @@ export const ResultsList = <T,>({
     )
   }
 
+  // Virtuoso does not accept elements without height, as ungrouped items would have
+  const renderHeader = (group?: string) => {
+    if (!group) return <div style={{ height: 1 }} />
+
+    return (
+      <div
+        className="backdrop-blur-xl"
+        style={{ padding: '12px 8px 8px', fontSize: 13, fontWeight: 400, lineHeight: '18px', color: 'var(--secondary-font-color)', opacity: 0.7 }}
+      >
+        {group}
+      </div>
+    )
+  }
+
   const groupCounts = groupedItems.map(({ items: grouped }) => grouped.length)
 
   if (!sidebarValue) {
@@ -136,13 +150,7 @@ export const ResultsList = <T,>({
         tabIndex={-1}
         overscan={overscan}
         groupContent={(groupIndex) => {
-          const group = groupedItems[groupIndex]?.group
-          if (!group) return null
-          return (
-            <div className="bg-transparent px-1 backdrop-blur-xl border-none mb-0 font-bold pb-2 rounded-t">
-              {group}
-            </div>
-          )
+          return renderHeader(groupedItems[groupIndex]?.group)
         }}
         itemContent={(flatIndex) => {
           let offset = flatIndex
@@ -169,13 +177,7 @@ export const ResultsList = <T,>({
         tabIndex={-1}
         overscan={overscan}
         groupContent={(groupIndex) => {
-          const group = groupedItems[groupIndex]?.group
-          if (!group) return null
-          return (
-            <div className="bg-transparent px-1 backdrop-blur-xl border-none mb-0 font-bold pb-2 rounded-t">
-              {group}
-            </div>
-          )
+          return renderHeader(groupedItems[groupIndex]?.group)
         }}
         itemContent={(flatIndex) => {
           // GroupedVirtuoso provides one flat index; translate it back to the

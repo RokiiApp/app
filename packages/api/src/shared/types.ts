@@ -25,6 +25,13 @@ export type Item = {
   autocomplete?: string
   group?: string
   order?: number
+  /** Listed even if the term does not match, for answers computed from it, such as a calculation */
+  alwaysShow?: boolean
+  /**
+   * For items which take any term as input, such as running it as a command.
+   * Listed below the matching results, whenever the term is not empty.
+   */
+  fallback?: boolean
   /** Runs in the worker when the item is selected. Rokii hides afterwards. */
   onSelect?: () => void | Promise<void>
   /** Keep Rokii open after `onSelect` */
@@ -53,6 +60,10 @@ export type PluginDefinition<M extends Methods = Methods> = {
   /**
    * Called on every change of the search term. Return the items to show, or use
    * `results` to show them as they arrive.
+   *
+   * Rokii lists those matching the term by their title, their keywords or the
+   * name of your plugin. A keyword also matches when followed by arguments.
+   * See `alwaysShow` and `fallback` for the other items.
    */
   search?: (term: string, results: SearchResults) => Item[] | void | Promise<Item[] | void>
   /** Functions your apps can call with `getWorker()` */

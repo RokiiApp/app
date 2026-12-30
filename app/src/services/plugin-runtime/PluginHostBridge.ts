@@ -16,8 +16,6 @@ const toItem = (pluginName: string, { callbackId, keepOpen, ...item }: Serialize
   ...item,
   // Pages of Rokii are not part of the plugin API
   page: undefined,
-  // The plugin already searched
-  alwaysShow: true,
   run: callbackId ? event => {
     // Must happen right away: Rokii hides once this returns
     if (keepOpen) event.preventDefault()

@@ -10,8 +10,6 @@ export type Item = Omit<PluginItem, 'onSelect' | 'keepOpen' | 'icon'> & {
   icon?: string
   /** Page of Rokii to open on selection */
   page?: '/settings' | '/extensions'
-  /** Skips the term filter */
-  alwaysShow?: boolean
   /** Called on selection. Rokii hides afterwards, unless the event is prevented */
   run?: (event: Event | SyntheticEvent) => void
 }

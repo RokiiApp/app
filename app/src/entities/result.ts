@@ -50,18 +50,3 @@ export const selectResult = async (result: Result, event: Event | SyntheticEvent
   clearSearchBar()
   await getCurrentWindow().hide()
 }
-
-export const matchesTerm = (result: Result, term: string): boolean => {
-  // TODO - Extensions API should allow to avoid results when term is empty
-  if (!term || result.alwaysShow) return true
-
-  const { title, keywords = [], extension } = result
-  const search = term.toLowerCase()
-
-  return title.toLowerCase().includes(search)
-    || extension.toLowerCase().includes(search)
-    // Either the term is the start of a keyword ("ext" for "extension"),
-    // or it is a keyword followed by arguments ("test 1" for "test")
-    || keywords.some(keyword =>
-      keyword.toLowerCase().startsWith(search) || new RegExp(`^${keyword} .*`, 'i').test(term))
-}
