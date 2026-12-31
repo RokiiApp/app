@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { WindowManager, type ShortcutStatus } from '@/services/WindowManager'
-import type { StoredSetting } from '@/stores/ExtensionSettingsStore'
+import type { StoredSetting } from '@/stores/PluginSettingsStore'
 import { fieldClassName, TitleLayout } from './SettingInput'
 
 const isASCII = (str: string) => /^[\p{ASCII}]+$/u.test(str)

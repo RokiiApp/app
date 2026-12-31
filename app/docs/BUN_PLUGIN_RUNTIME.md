@@ -10,7 +10,7 @@ External Rokii plugins are configured via a `rokii` manifest in
 
 1. **Renderer environment (`dist/<app-id>.js`, optional)**
    - Runs in the trusted main Tauri webview.
-   - An extension can provide several apps ("different pages / screens"),
+   - A plugin can provide several apps ("different pages / screens"),
      each one built as its own bundle
    - Plugin apps render directly into a host-provided DOM `container` element.
    - Framework-agnostic: plugins bundle their own UI library (React, Svelte, Solid, Vue, vanilla JS, etc.) with no `mount()`, no import maps, and no `globalThis` patching.
@@ -18,7 +18,7 @@ External Rokii plugins are configured via a `rokii` manifest in
 
 2. **Worker environment (`dist/worker.js`, optional)**
    - Runs in a Bun worker thread.
-   - There is one isolated worker per extension.
+   - There is one isolated worker per plugin.
    - Performs plugin logic, native operations, process/network/filesystem work,
      long-running initialization, and async initialization.
    - Uses Bun/Node APIs directly.
@@ -27,7 +27,7 @@ External Rokii plugins are configured via a `rokii` manifest in
 A plugin can be **renderer-only** (no Bun worker ever spawned), **worker-only**
 (no app bundle loaded), or **both**. At least one entry point is required.
 
-The worker thread can be used to dynamically modify the own extension displayed entries
+The worker thread can be used to dynamically modify the own plugin displayed entries
 in the app home. For example, hidding results if no login has been performed.
 Plugins with only apps and no worker will be displayed based on the manifest,
 thus the manifest will provide some extra fields to ensure some UI details can be changed.
@@ -83,7 +83,7 @@ Plugins must always live in the appdata plugins folder:
 ```
 
 Every plugin is a package named `@rokii-plugins/<id>`. The id is unique, as it
-is the name of its folder in RokiiApp/extensions, and a plugin whose `name` does
+is the name of its folder in RokiiApp/plugins, and a plugin whose `name` does
 not match its folder is not loaded. The folders are the list of installed plugins.
 
 The plugin build development package:
@@ -131,8 +131,8 @@ changes.
 | Worker to app | `getApp<typeof methods>().name()` | no open app exposes the method |
 
 Rokii's own results do not use this runtime. Its launcher actions live in
-`app/src/extensions/core`, installed apps are listed by
-`app/src/services/AppsIndexer.ts`, and the Settings and Extensions pages are in
+`app/src/plugins/core`, installed apps are listed by
+`app/src/services/AppsIndexer.ts`, and the Settings and Plugins pages are in
 `app/src/routes`.
 
 ## Frontend environment
@@ -152,7 +152,7 @@ prefixed with the plugin name.
 The types of the `rokii` field, and the API version, are exported by
 `@rokii/api/manifest`.
 
-Plugin discovery reads `<appdata>/app.rokii.dev/plugins/<extensionName>/package.json`
+Plugin discovery reads `<appdata>/app.rokii.dev/plugins/<pluginName>/package.json`
 directly — no Bun worker is spawned just to inspect metadata.
 
 ```json
@@ -191,7 +191,7 @@ This can be disabled with the indexed: false (defaults to true).
 - Icons are optional paths starting with `./`, to a png, jpg, svg or ico file.
 - App `title` defaults to the app ID.
 - No file or folder of a plugin can be a symlink.
-- The plugin folder name cannot be `Rokii`, `Apps` or `Extensions`.
+- The plugin folder name cannot be `Rokii`, `Apps` or `Plugins`.
 - `rokii.minimumApiVersion` must have the same major as the API version Rokii is built with, and not be newer than it.
 - At least one of `rokii.worker` or `rokii.apps` is required.
 - Every app declares the `path` of its bundle.
@@ -271,17 +271,17 @@ In `app/src/services/plugin-runtime`, with one module per
 - `api/` handles the requests of workers, and holds the capabilities.
 - `rendererBridge.ts` creates the bridge of each app.
 - `ExternalPluginProxy` manages the worker and loads the apps of one plugin.
-- `ExtensionsRepository` loads, reloads, removes and restarts plugins.
+- `PluginsRepository` loads, reloads, removes and restarts plugins.
 
 ## Real pages
 
-Settings and extensions are real hash-routed pages, not plugin apps.
+Settings and plugins are real hash-routed pages, not plugin apps.
 
 Routes:
 
 ```text
 #/settings
-#/extensions
+#/plugins
 ```
 
 Wouter:
@@ -295,7 +295,7 @@ Wouter:
 ```tsx
 <Switch>
   <Route path="/settings"><SettingsPage /></Route>
-  <Route path="/extensions"><ExtensionsPage /></Route>
+  <Route path="/plugins"><PluginsPage /></Route>
   <Route><NavigationRenderer /></Route>
 </Switch>
 ```
@@ -303,9 +303,9 @@ Wouter:
 The launcher items are ScriptItems:
 
 - Open Settings → `navigate('/settings')`
-- Manage extensions → `navigate('/extensions')`
+- Manage plugins → `navigate('/plugins')`
 
-The old Settings/Extensions app entries are removed.
+The old Settings/Plugins app entries are removed.
 
 The old app navigation stack remains for plugin app pages and other app
 navigation.
@@ -347,5 +347,5 @@ The appdata copy remains available to the running app.
 - `shell.run` streams output, in workers and apps.
 - A crashed worker or host is restarted.
 - Plugin updates reload the worker, removal destroys it.
-- Settings and Extensions routes work, and Escape returns from them.
+- Settings and Plugins routes work, and Escape returns from them.
 - The appdata copy of a plugin is used, and no symlink is followed.

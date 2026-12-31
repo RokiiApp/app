@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useHashLocation } from 'wouter/use-hash-location'
-import { useExtensionSettings } from '@/stores/ExtensionSettingsStore'
-import { ExtensionSettings } from './ExtensionSettings'
+import { usePluginSettings } from '@/stores/PluginSettingsStore'
+import { PluginSettings } from './PluginSettings'
 import { GeneralSettings } from './GeneralSettings'
 
 const GENERAL = 'General'
 
 export const SettingsPage = () => {
   const [, navigate] = useHashLocation()
-  const extensionNames = Object.keys(useExtensionSettings(state => state.settings))
+  const pluginNames = Object.keys(usePluginSettings(state => state.settings))
   const [section, setSection] = useState(GENERAL)
 
   return (
@@ -33,7 +33,7 @@ export const SettingsPage = () => {
         <div className='h-full grid grid-cols-[180px_minmax(0,1fr)] gap-3'>
           <nav className="min-w-0">
             <ul className="list-none flex flex-col gap-2">
-              {[GENERAL, ...extensionNames].map((item) => (
+              {[GENERAL, ...pluginNames].map((item) => (
                 <li key={item}>
                   <button
                     className={`w-full rounded-md px-3 py-2 text-left text-sm transition-colors ${
@@ -53,7 +53,7 @@ export const SettingsPage = () => {
           <section className='overflow-auto h-full min-w-0 border-l border-[var(--control-border)] pl-3'>
             {section === GENERAL
               ? <GeneralSettings />
-              : <ExtensionSettings extensionName={section} />}
+              : <PluginSettings pluginName={section} />}
           </section>
         </div>
       </div>

@@ -65,7 +65,7 @@ A pnpm and Turborepo monorepo.
 | `packages/ui` | `@rokii/ui`: search bar, result lists and other components |
 | `packages/utils` | `@rokii/utils`: small helpers (`search`, `memoize`) |
 
-Plugins live in [RokiiApp/extensions](https://github.com/RokiiApp/extensions), and use the published
+Plugins live in [RokiiApp/plugins](https://github.com/RokiiApp/plugins), and use the published
 packages.
 
 ```mermaid
@@ -89,19 +89,19 @@ flowchart TB
 
     subgraph views["Views: main/ and routes/"]
         home["Home<br/>search and results"]
-        extapp["ExtensionApp<br/>a plugin screen"]
-        pages["Settings and<br/>Extensions pages"]
+        extapp["PluginApp<br/>a plugin screen"]
+        pages["Settings and<br/>Plugins pages"]
     end
 
     subgraph state["Zustand stores"]
         input["InputStore<br/>search term"]
         results["GlobalResultsStore<br/>listed results"]
         nav["NavigationStore<br/>open plugin apps"]
-        settings["rokii-settings and<br/>ExtensionSettingsStore<br/>(persisted)"]
+        settings["rokii-settings and<br/>PluginSettingsStore<br/>(persisted)"]
     end
 
     subgraph sources["Result sources"]
-        core["extensions/core<br/>Rokii actions"]
+        core["plugins/core<br/>Rokii actions"]
         indexer["AppsIndexer<br/>installed apps"]
         repo["PluginRepository<br/>loaded plugins"]
     end
@@ -137,7 +137,7 @@ flowchart TB
 
 ### Navigation
 
-Settings and Extensions are hash routes. Plugin apps are a stack on top of the
+Settings and Plugins are hash routes. Plugin apps are a stack on top of the
 home list. Escape goes back one step.
 
 ```mermaid
@@ -147,9 +147,9 @@ stateDiagram-v2
     PluginApp --> PluginApp: apps.open
     PluginApp --> Home: Escape or apps.close on the last app
     Home --> Settings: Open Settings
-    Home --> Extensions: Manage extensions
+    Home --> Plugins: Manage plugins
     Settings --> Home: Escape or Back
-    Extensions --> Home: Escape or Back
+    Plugins --> Home: Escape or Back
 ```
 
 ### How a search works
@@ -511,7 +511,7 @@ is no other registry.
 ```mermaid
 flowchart LR
     store["Store<br/>index.json and GitHub releases"]
-    page["Extensions page"]
+    page["Plugins page"]
     upd["Plugin updater"]
     dev["rokii-build dev<br/>(your source code)"]
     folder[("plugins folder")]
@@ -537,7 +537,7 @@ whose manifest is invalid.
 A plugin with `"private": true` is shown as being developed and is not replaced
 by a published version. `rokii-build dev` sets it on the copy it makes.
 
-The store is the index which [RokiiApp/extensions](https://github.com/RokiiApp/extensions) publishes
+The store is the index which [RokiiApp/plugins](https://github.com/RokiiApp/plugins) publishes
 when a plugin is released ([`store.ts`](../src/services/plugins/store.ts)). Rokii only extracts a
 bundle whose SHA-256 is the one of the index.
 
@@ -553,7 +553,7 @@ means, such as a downloaded model, goes in `OTHER-NOTICES.txt` by hand.
 | Data | Where |
 |---|---|
 | Rokii settings | Webview `localStorage`, key `rokii-settings` |
-| Plugin settings | Webview `localStorage`, key `extension-settings` |
+| Plugin settings | Webview `localStorage`, key `plugin-settings` |
 | Plugin secrets | OS keyring, one entry per plugin |
 | Installed plugins | `<appdata>/app.rokii.dev/plugins/` |
 | Speech models | `<appdata>/app.rokii.dev/stt/` |

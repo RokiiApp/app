@@ -72,7 +72,7 @@
 
 ### Bug Fixes
 
-* add correct types to ExtensionModule ([a19f271](https://github.com/RokiiApp/app/commit/a19f2718bed9c657959b6f5099f098ebcb87be43))
+* add correct types to PluginModule ([a19f271](https://github.com/RokiiApp/app/commit/a19f2718bed9c657959b6f5099f098ebcb87be43))
 * allow setting inference ([ab9881c](https://github.com/RokiiApp/app/commit/ab9881cd6611a5eb2411e91f96c453854ab18895))
 
 ## [0.3.0](https://github.com/RokiiApp/app/compare/api-v0.2.0...api-v0.3.0) (2024-02-27)
@@ -84,7 +84,7 @@
 
 ### Features
 
-* add extensions Settings api ([0c9a7ea](https://github.com/RokiiApp/app/commit/0c9a7ea797c0decd592f4b2371c16678e8d01847))
+* add plugins Settings api ([0c9a7ea](https://github.com/RokiiApp/app/commit/0c9a7ea797c0decd592f4b2371c16678e8d01847))
 
 
 ### Miscellaneous Chores

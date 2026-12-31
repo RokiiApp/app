@@ -51,7 +51,7 @@ export const Home = () => {
             icon={result.icon}
             title={result.title}
             subtitle={result.subtitle}
-            extension={result.extension}
+            plugin={result.plugin}
           />
         )}
       />

@@ -1,10 +1,10 @@
 import { join } from '@tauri-apps/api/path'
 import { exists } from '@tauri-apps/plugin-fs'
 import { PLUGINS_PATH } from '@/common/paths'
-import { CORE_SOURCES } from '@/extensions/core'
+import { CORE_SOURCES } from '@/plugins/core'
 import { PLUGIN_WORKER_EXIT_EVENT, REFRESH_RESULTS_EVENT } from '@/services/plugin-runtime/events'
 import type { ExternalPluginProxy } from '@/services/plugin-runtime/ExternalPluginProxy'
-import { consolidateSettings, settingValues, useExtensionSettings } from '@/stores/ExtensionSettingsStore'
+import { consolidateSettings, settingValues, usePluginSettings } from '@/stores/PluginSettingsStore'
 import { loadPlugin } from './loadPlugin'
 import { ensurePluginsFolder, readInstalledIds } from './installed'
 import { watchPluginsFolder } from './watcher'
@@ -31,7 +31,7 @@ class PluginRepository {
     await ensurePluginsFolder()
     window.addEventListener(PLUGIN_WORKER_EXIT_EVENT, this.onWorkerExit)
     await this.loadInstalled()
-    useExtensionSettings.subscribe(() => this.onSettingsChanged())
+    usePluginSettings.subscribe(() => this.onSettingsChanged())
 
     void watchPluginsFolder(name => this.enqueue(name, () => this.reconcile(name)))
   }
@@ -110,8 +110,8 @@ class PluginRepository {
   private load(plugin: ExternalPluginProxy) {
     this.plugins[plugin.name] = plugin
 
-    const settingsStore = useExtensionSettings.getState()
-    const settings = consolidateSettings(plugin.settings, settingsStore.getAllFromExtension(plugin.name))
+    const settingsStore = usePluginSettings.getState()
+    const settings = consolidateSettings(plugin.settings, settingsStore.getAllFromPlugin(plugin.name))
     settingsStore.addSettings(plugin.name, settings)
 
     // Not awaited: a slow plugin must not delay the others
@@ -126,7 +126,7 @@ class PluginRepository {
     for (const name of this.names()) {
       clearTimeout(this.settingsTimers.get(name))
       this.settingsTimers.set(name, setTimeout(() => {
-        const values = settingValues(useExtensionSettings.getState().getAllFromExtension(name))
+        const values = settingValues(usePluginSettings.getState().getAllFromPlugin(name))
         this.enqueue(name, async () => {
           if (await this.plugins[name]?.updateSettings(values)) this.refreshResults(name)
         })

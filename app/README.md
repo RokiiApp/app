@@ -5,8 +5,8 @@
 # Rokii documentation 🔍
 
 > [!NOTE]
-> If you are willing to create an extension,
-> you should read the [extensions documentation](https://github.com/rokiiapp/developers).
+> If you are willing to create a plugin,
+> you should read the [plugins documentation](https://github.com/rokiiapp/developers).
 
 ## Running the app locally
 
@@ -69,14 +69,14 @@ Following the Tauri conventions, the code is split into two directories:
 
 This directory contains the rest of the packages, which are:
 
-- `@rokii/api`: Types and utilities for the Rokii API (the one exposed to extensions)
-- `@rokii/build`: The `rokii-build` command, which builds extensions.
+- `@rokii/api`: Types and utilities for the Rokii API (the one exposed to plugins)
+- `@rokii/build`: The `rokii-build` command, which builds plugins.
 - `@rokii/ui`: Shared components and styles used in the app.
 - `@rokii/utils`: This package contains the shared utilities used in the app.
 
 #### `plugins`
 
-Extensions developed in this repository.
+Plugins developed in this repository.
 
 ## ⚖️ License
 

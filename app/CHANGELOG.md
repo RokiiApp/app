@@ -30,7 +30,7 @@
 
 ### Bug Fixes
 
-* add offline support for extensions ([aa5efaf](https://github.com/RokiiApp/app/commit/aa5efaf04b4c640765080df8e21771c89866acae))
+* add offline support for plugins ([aa5efaf](https://github.com/RokiiApp/app/commit/aa5efaf04b4c640765080df8e21771c89866acae))
 * not getting correctly debugging plugins ([f843164](https://github.com/RokiiApp/app/commit/f8431647b3c220fc9cc781fca729947bdbc246f6))
 * update deps ([a1f84c6](https://github.com/RokiiApp/app/commit/a1f84c62d5cd8c2092766dd68e383c0ec6f76e0d))
 
@@ -114,14 +114,14 @@
 
 ### Features
 
-* Add support for new Extensions App API ([a2c1589](https://github.com/RokiiApp/app/commit/a2c1589647f326e1f31059a53b46ea997ebde961))
+* Add support for new Plugins App API ([a2c1589](https://github.com/RokiiApp/app/commit/a2c1589647f326e1f31059a53b46ea997ebde961))
 
 
 ### Bug Fixes
 
 * disable npm plugins cache ([69a58a3](https://github.com/RokiiApp/app/commit/69a58a35eb0ca7d34c9d74cc33723c2b54ea804c))
-* extensions plugin ([f7d8ecf](https://github.com/RokiiApp/app/commit/f7d8ecf5a495699d88131a538c49494bf9a57c52))
-* migrate Extension Manager to the new Extensions API ([11d9b20](https://github.com/RokiiApp/app/commit/11d9b20eb596be62395e308f3f5634d0655c229d))
+* plugins plugin ([f7d8ecf](https://github.com/RokiiApp/app/commit/f7d8ecf5a495699d88131a538c49494bf9a57c52))
+* migrate Plugin Manager to the new Plugins API ([11d9b20](https://github.com/RokiiApp/app/commit/11d9b20eb596be62395e308f3f5634d0655c229d))
 
 ## [1.7.1](https://github.com/RokiiApp/app/compare/rokii-v1.7.0...rokii-v1.7.1) (2024-03-10)
 
@@ -163,9 +163,9 @@
 
 * autocomplete error ([1356ffe](https://github.com/RokiiApp/app/commit/1356ffe047fcbb179f3c586a329de32645882fc7))
 * UI not being updated on settings changed ([5d02784](https://github.com/RokiiApp/app/commit/5d027846b42fea634bb4b8ed7948688f58aa3dd3)), closes [#37](https://github.com/RokiiApp/app/issues/37)
-* Use categories in extensions extension ([8e22fb9](https://github.com/RokiiApp/app/commit/8e22fb93de51344c43a16188e732874e96cb6cc0))
+* Use categories in plugins plugin ([8e22fb9](https://github.com/RokiiApp/app/commit/8e22fb93de51344c43a16188e732874e96cb6cc0))
 * use correct id for hide api ([66d6b59](https://github.com/RokiiApp/app/commit/66d6b59ae13fb176b479adf4f7289e77a13f8bfd))
-* use extension icon if result does not provide ([63ebbb7](https://github.com/RokiiApp/app/commit/63ebbb74306e9f1707aabc71621d20dac97f0f4a))
+* use plugin icon if result does not provide ([63ebbb7](https://github.com/RokiiApp/app/commit/63ebbb74306e9f1707aabc71621d20dac97f0f4a))
 
 ## [1.4.2](https://github.com/RokiiApp/app/compare/rokii-v1.4.1...rokii-v1.4.2) (2024-03-05)
 
@@ -179,7 +179,7 @@
 
 ### Bug Fixes
 
-* wait a bit before loading development extensions to avoid corrrupted file modules ([8dc619b](https://github.com/RokiiApp/app/commit/8dc619b42a7d1a9e28289891b2c4c959072d1da7))
+* wait a bit before loading development plugins to avoid corrrupted file modules ([8dc619b](https://github.com/RokiiApp/app/commit/8dc619b42a7d1a9e28289891b2c4c959072d1da7))
 
 ## [1.4.0](https://github.com/RokiiApp/app/compare/rokii-v1.3.1...rokii-v1.4.0) (2024-03-04)
 
@@ -236,14 +236,14 @@
 
 ### Features
 
-* add support for extensions settings ([6b696d0](https://github.com/RokiiApp/app/commit/6b696d0c33fbabff6e34894828bf5e5e9e910ba4))
+* add support for plugins settings ([6b696d0](https://github.com/RokiiApp/app/commit/6b696d0c33fbabff6e34894828bf5e5e9e910ba4))
 
 ## [1.0.9](https://github.com/RokiiApp/app/compare/rokii-v1.0.8...rokii-v1.0.9) (2024-02-27)
 
 
 ### Bug Fixes
 
-* improve support for extension settings ([6f478a1](https://github.com/RokiiApp/app/commit/6f478a1005df79ae8708a7ade1c99f24f9929bc3))
+* improve support for plugin settings ([6f478a1](https://github.com/RokiiApp/app/commit/6f478a1005df79ae8708a7ade1c99f24f9929bc3))
 * problems mutating state ([f2ad1f1](https://github.com/RokiiApp/app/commit/f2ad1f1cc48b47cd21e39e7538d2c3ae3bb4865c))
 * unify RokiiLayout styles ([512976b](https://github.com/RokiiApp/app/commit/512976b571d4aed8245d7fee467a89548ecf19c8))
 
@@ -252,7 +252,7 @@
 
 ### Bug Fixes
 
-* **core-extensions:** avoid double renders on plugins ([1aadd3a](https://github.com/RokiiApp/app/commit/1aadd3a8c3001101998b09322e10ca2dba76f5a5))
+* **core-plugins:** avoid double renders on plugins ([1aadd3a](https://github.com/RokiiApp/app/commit/1aadd3a8c3001101998b09322e10ca2dba76f5a5))
 * restore api missing methods ([e6d231f](https://github.com/RokiiApp/app/commit/e6d231f3ce5e4c63cc5eb5c8efe60af9e9abbc7b))
 * update app icon ([5ced58e](https://github.com/RokiiApp/app/commit/5ced58e8ac0b6798cdffa63a2a2d957d26d1c785))
 

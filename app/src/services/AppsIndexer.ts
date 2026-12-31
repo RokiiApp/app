@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import type { Item } from '@/common/item'
-import { CORE_SOURCES } from '@/extensions/core'
+import { CORE_SOURCES } from '@/plugins/core'
 import { useGlobalResultsStore } from '@/stores/GlobalResultsStore'
 import { useInputStore } from '@/stores/InputStore'
 import { setSearchTerm } from '@rokii/ui'

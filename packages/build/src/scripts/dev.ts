@@ -13,22 +13,22 @@ const {
 
 const appName = 'app.rokii.dev'
 
-const pluginName = pkgJson.name
-if (typeof pluginName !== 'string') {
+const packageName = pkgJson.name
+if (typeof packageName !== 'string') {
   throw new Error('package.json must contain a string "name"')
 }
 
 // The name after our scope is the id of the plugin, which Rokii requires
-const extensionName = /^@rokii-plugins\/([a-z0-9][a-z0-9._-]*)$/.exec(pluginName)?.[1]
-if (!extensionName) {
-  throw new Error(`The package name must be @rokii-plugins/<id>, not "${pluginName}"`)
+const pluginName = /^@rokii-plugins\/([a-z0-9][a-z0-9._-]*)$/.exec(packageName)?.[1]
+if (!pluginName) {
+  throw new Error(`The package name must be @rokii-plugins/<id>, not "${packageName}"`)
 }
 
 const entries = getPluginEntries(pkgJson.rokii)
 
 const appDataPath = getAppDataPath()
 const pluginsPath = path.join(appDataPath, appName, 'plugins')
-const pluginPath = path.join(pluginsPath, extensionName)
+const pluginPath = path.join(pluginsPath, pluginName)
 const sourcePath = path.resolve()
 
 function copyPlugin(): void {

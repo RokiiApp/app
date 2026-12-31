@@ -2,14 +2,14 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Setting } from '@rokii/api/manifest'
 
-type ExtensionName = string
-type ExtensionSettingId = string
+type PluginName = string
+type PluginSettingId = string
 
-export type StoredExtensionSettings = Record<ExtensionSettingId, StoredSetting>
-type Settings = Record<ExtensionName, StoredExtensionSettings>
+export type StoredPluginSettings = Record<PluginSettingId, StoredSetting>
+type Settings = Record<PluginName, StoredPluginSettings>
 
 export type StoredSetting<T = unknown> = {
-    id: ExtensionSettingId
+    id: PluginSettingId
     label: string
     description?: string
     value: T
@@ -24,23 +24,23 @@ export interface SettingsStore {
      */
     settings: Settings
 
-    addSetting: (extensionName: string, setting: StoredSetting) => void
-    addSettings: (extensionName: string, settings: StoredExtensionSettings) => void
-    getAllFromExtension: (extensionName: ExtensionName) => StoredExtensionSettings
-    deleteAllFromExtension: (extensionName: ExtensionName) => void
+    addSetting: (pluginName: string, setting: StoredSetting) => void
+    addSettings: (pluginName: string, settings: StoredPluginSettings) => void
+    getAllFromPlugin: (pluginName: PluginName) => StoredPluginSettings
+    deleteAllFromPlugin: (pluginName: PluginName) => void
 }
 
-export const useExtensionSettings = create<SettingsStore>()(
+export const usePluginSettings = create<SettingsStore>()(
     persist(
         (set, get) => ({
             settings: {},
 
-            addSetting: (extensionName: string, incomingSetting) => {
+            addSetting: (pluginName: string, incomingSetting) => {
                 set(({ settings }) => {
                     const newSettings = {
                         ...settings,
-                        [extensionName]: {
-                            ...settings[extensionName],
+                        [pluginName]: {
+                            ...settings[pluginName],
                             [incomingSetting.id]: incomingSetting
                         }
                     }
@@ -49,51 +49,51 @@ export const useExtensionSettings = create<SettingsStore>()(
                 })
             },
 
-            addSettings: (extensionName, incomingSettings) => {
+            addSettings: (pluginName, incomingSettings) => {
                 set(({ settings }) => {
                     const settingsAreEmpty = Object.keys(incomingSettings).length === 0
                     if (settingsAreEmpty) {
                         const newSettings = { ...settings }
-                        delete newSettings[extensionName]
+                        delete newSettings[pluginName]
                         return { settings: newSettings }
                     }
 
                     const newSettings = {
                         ...settings,
-                        [extensionName]: incomingSettings
+                        [pluginName]: incomingSettings
                     }
 
                     return { settings: newSettings }
                 })
             },
 
-            getAllFromExtension: (extensionName) => {
+            getAllFromPlugin: (pluginName) => {
                 const settings = get().settings
 
-                return settings[extensionName] || {}
+                return settings[pluginName] || {}
             },
 
-            deleteAllFromExtension: (extensionName) => {
+            deleteAllFromPlugin: (pluginName) => {
                 set(({ settings }) => {
                     const newSettings = { ...settings }
-                    delete newSettings[extensionName]
+                    delete newSettings[pluginName]
                     return { settings: newSettings }
                 })
             }
         }),
 
-        { name: "extension-settings" }
+        { name: "plugin-settings" }
     )
 )
 
 /**
- * Merges saved extension settings with the manifest defaults.
+ * Merges saved plugin settings with the manifest defaults.
  * Returns a complete map containing every declared setting.
  */
 export const consolidateSettings = (
     definitions: Record<string, Setting>,
-    savedSettings: StoredExtensionSettings
-): StoredExtensionSettings =>
+    savedSettings: StoredPluginSettings
+): StoredPluginSettings =>
     Object.fromEntries(Object.values(definitions).map(({ id, label, description, options, defaultValue, secret }) => {
         const savedValue = savedSettings[id]?.value
 
@@ -104,9 +104,9 @@ export const consolidateSettings = (
     }))
 
 /** Plain `{ settingId: value }` map. Secret settings hold their marker, see `StoredSetting` */
-export const settingValues = (settings: StoredExtensionSettings): Record<string, unknown> =>
+export const settingValues = (settings: StoredPluginSettings): Record<string, unknown> =>
     Object.fromEntries(Object.values(settings).map(setting => [setting.id, setting.value]))
 
 /** The settings which apps can read: the secret ones are only for the worker */
-export const publicSettingValues = (settings: StoredExtensionSettings) =>
+export const publicSettingValues = (settings: StoredPluginSettings) =>
     settingValues(Object.fromEntries(Object.entries(settings).filter(([, setting]) => !setting.secret)))

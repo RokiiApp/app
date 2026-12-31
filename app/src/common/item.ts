@@ -11,7 +11,7 @@ export type Item = Omit<ItemDetails, 'icon'> & {
   /** URL of an image. Plugins declare a path, which Rokii turns into one. */
   icon?: string
   /** Page of Rokii to open on selection */
-  page?: '/settings' | '/extensions'
+  page?: '/settings' | '/plugins'
   /** Called on selection. Rokii hides afterwards, unless the event is prevented */
   run?: (event: Event | SyntheticEvent) => void
 }

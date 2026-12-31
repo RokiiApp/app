@@ -12,8 +12,8 @@ import { toPackageName } from "./installed";
  *
  * Returns null instead of throwing if the plugin or manifest is invalid.
  */
-export const loadPlugin = async (extensionName: string) => {
-  const pluginDir = await join(PLUGINS_PATH, extensionName);
+export const loadPlugin = async (pluginName: string) => {
+  const pluginDir = await join(PLUGINS_PATH, pluginName);
   const packageJsonPath = await join(pluginDir, "package.json");
 
   try {
@@ -22,22 +22,22 @@ export const loadPlugin = async (extensionName: string) => {
     const manifest = pkgJson.rokii;
 
     // Its id gives access to its settings and secrets: no other plugin can claim it
-    if (pkgJson.name !== toPackageName(extensionName)) {
-      throw new Error(`The package in "${extensionName}" must be named ${toPackageName(extensionName)}`);
+    if (pkgJson.name !== toPackageName(pluginName)) {
+      throw new Error(`The package in "${pluginName}" must be named ${toPackageName(pluginName)}`);
     }
 
     if (!manifest || typeof manifest !== "object") {
-      throw new Error(`Missing "rokii" manifest in ${extensionName}/package.json`);
+      throw new Error(`Missing "rokii" manifest in ${pluginName}/package.json`);
     }
 
     if (!isApiVersionSupported(manifest.minimumApiVersion)) {
       throw new Error(
-        `Unsupported extension: ${extensionName} requires API ${manifest.minimumApiVersion}`
+        `Unsupported plugin: ${pluginName} requires API ${manifest.minimumApiVersion}`
       );
     }
 
     if (manifest.icon !== undefined && !isIconPath(manifest.icon)) {
-      throw new Error(`Plugin "${extensionName}" icon must be a path starting with "./"`);
+      throw new Error(`Plugin "${pluginName}" icon must be a path starting with "./"`);
     }
 
     const workerPath = manifest.worker
@@ -45,35 +45,35 @@ export const loadPlugin = async (extensionName: string) => {
       : undefined;
     const apps = manifest.apps ?? [];
     if (!Array.isArray(apps)) {
-      throw new Error(`Plugin "${extensionName}" manifest "apps" must be an array`);
+      throw new Error(`Plugin "${pluginName}" manifest "apps" must be an array`);
     }
     if (!workerPath && apps.length === 0) {
       throw new Error(
-        `Plugin "${extensionName}" must declare "rokii.worker" and/or "rokii.apps"`
+        `Plugin "${pluginName}" must declare "rokii.worker" and/or "rokii.apps"`
       );
     }
 
     const appPaths = new Map<string, string>();
     for (const app of apps) {
       if (!app || typeof app.id !== "string" || !app.id.trim()) {
-        throw new Error(`Plugin "${extensionName}" contains an app with an invalid id`);
+        throw new Error(`Plugin "${pluginName}" contains an app with an invalid id`);
       }
       if (typeof app.path !== "string" || !app.path.trim()) {
-        throw new Error(`Plugin "${extensionName}" app "${app.id}" must declare a path`);
+        throw new Error(`Plugin "${pluginName}" app "${app.id}" must declare a path`);
       }
       if (appPaths.has(app.id)) {
-        throw new Error(`Plugin "${extensionName}" contains duplicate app id "${app.id}"`);
+        throw new Error(`Plugin "${pluginName}" contains duplicate app id "${app.id}"`);
       }
       appPaths.set(app.id, await join(pluginDir, app.path));
       if (app.icon !== undefined && !isIconPath(app.icon)) {
-        throw new Error(`Plugin "${extensionName}" app "${app.id}" icon must be a path starting with "./"`);
+        throw new Error(`Plugin "${pluginName}" app "${app.id}" icon must be a path starting with "./"`);
       }
     }
 
-    return new ExternalPluginProxy(extensionName, pluginDir, manifest, workerPath, appPaths);
+    return new ExternalPluginProxy(pluginName, pluginDir, manifest, workerPath, appPaths);
   } catch (error) {
     console.error(
-      `[ExtensionModuleImporter] - Error loading plugin: ${extensionName}`,
+      `[PluginModuleImporter] - Error loading plugin: ${pluginName}`,
       error
     );
 

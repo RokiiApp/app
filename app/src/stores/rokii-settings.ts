@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { StoredSetting } from './ExtensionSettingsStore'
+import type { StoredSetting } from './PluginSettingsStore'
 
 export type ThemeMode = 'light' | 'dark'
 

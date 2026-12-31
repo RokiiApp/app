@@ -3,27 +3,27 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import type { SyntheticEvent } from 'react'
 import { navigate } from 'wouter/use-hash-location'
 import type { Item } from '@/common/item'
-import defaultIcon from '@/extensions/core/icon.png'
+import defaultIcon from '@/plugins/core/icon.png'
 import { useNavigationStore } from '@/stores/NavigationStore'
 
 /** An item listed in the launcher */
 export type Result = Item & {
-  /** Unique among all results: `${extension}-${itemId}` */
+  /** Unique among all results: `${plugin}-${itemId}` */
   id: string
   /** Name of the plugin, or core source, which provided it */
-  extension: string
+  plugin: string
   subtitle: string
   icon: string
   autocomplete: string
   order: number
 }
 
-export const toResult = (item: Item, extension: string, extensionIcon?: string): Result => ({
+export const toResult = (item: Item, plugin: string, pluginIcon?: string): Result => ({
   ...item,
-  id: `${extension}-${item.id || item.title}`,
-  extension,
+  id: `${plugin}-${item.id || item.title}`,
+  plugin,
   subtitle: item.subtitle || '',
-  icon: item.icon || extensionIcon || defaultIcon,
+  icon: item.icon || pluginIcon || defaultIcon,
   autocomplete: item.autocomplete || item.title,
   order: item.order ?? Infinity
 })
@@ -31,7 +31,7 @@ export const toResult = (item: Item, extension: string, extensionIcon?: string):
 export const selectResult = async (result: Result, event: Event | SyntheticEvent, term: string) => {
   if (result.open) {
     useNavigationStore.getState().open({
-      extensionName: result.extension,
+      pluginName: result.plugin,
       appId: result.open.app,
       props: result.open.props,
       previousTerm: term

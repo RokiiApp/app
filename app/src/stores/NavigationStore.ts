@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
 export type OpenApp = {
-  extensionName: string
+  pluginName: string
   appId: string
   /** The term when the app was opened */
   previousTerm: string

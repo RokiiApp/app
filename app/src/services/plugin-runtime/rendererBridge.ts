@@ -1,5 +1,5 @@
 import type { Methods, RendererBridge } from '@rokii/api/renderer'
-import { publicSettingValues, useExtensionSettings } from '@/stores/ExtensionSettingsStore'
+import { publicSettingValues, usePluginSettings } from '@/stores/PluginSettingsStore'
 import { runCapability } from './api/capabilities'
 import { callWorker, openToWorker } from './internal'
 
@@ -11,7 +11,7 @@ export const createAppBridge = (pluginName: string) => {
     environment: 'renderer',
     call: async (capability, args, onEvent) =>
       runCapability(capability, args, { pluginName, emit: event => onEvent?.(event) }),
-    getSettings: () => publicSettingValues(useExtensionSettings.getState().getAllFromExtension(pluginName)),
+    getSettings: () => publicSettingValues(usePluginSettings.getState().getAllFromPlugin(pluginName)),
     callWorker: (method, args) => callWorker(pluginName, method, args),
     expose: methods => {
       Object.assign(exposed, methods)

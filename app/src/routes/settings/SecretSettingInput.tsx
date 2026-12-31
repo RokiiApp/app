@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { saveSecretSetting } from '@/services/plugins/secretSettings'
-import type { StoredSetting } from '@/stores/ExtensionSettingsStore'
+import type { StoredSetting } from '@/stores/PluginSettingsStore'
 import { fieldClassName, TitleLayout } from './SettingInput'
 
 const buttonClassName = 'shrink-0 h-10 px-3 text-sm rounded-md border border-[var(--control-border)] bg-[var(--control-background)] text-[var(--foreground-color)] hover:bg-[var(--surface-hover)] disabled:opacity-50'
 
 /** A secret is written, never shown back: it is saved on demand and replaced as a whole */
-export const SecretSettingInput = ({ extensionName, setting }: {
-  extensionName: string
+export const SecretSettingInput = ({ pluginName, setting }: {
+  pluginName: string
   setting: StoredSetting
 }) => {
   const [draft, setDraft] = useState('')
@@ -17,7 +17,7 @@ export const SecretSettingInput = ({ extensionName, setting }: {
   const save = async (value: string) => {
     setError('')
     try {
-      await saveSecretSetting(extensionName, setting, value)
+      await saveSecretSetting(pluginName, setting, value)
       setDraft('')
     } catch (error) {
       setError(String(error))

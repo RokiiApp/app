@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CORE_SOURCES, extensionsActions, rokiiActions } from '@/extensions/core'
+import { CORE_SOURCES, pluginsActions, rokiiActions } from '@/plugins/core'
 import { AppsIndexer } from '@/services/AppsIndexer'
 import { REFRESH_RESULTS_EVENT } from '@/services/plugin-runtime/events'
 import { pluginRepository } from '@/services/plugins/repository'
@@ -30,7 +30,7 @@ const runPlugin = async (name: string, term: string) => {
 const showResults = (term: string) => {
   results().addActions(rokiiActions, CORE_SOURCES.rokii)
   AppsIndexer.addToHome(term).catch(error => console.error('Failed to list the apps', error))
-  results().addActions(extensionsActions, CORE_SOURCES.extensions)
+  results().addActions(pluginsActions, CORE_SOURCES.plugins)
 
   for (const name of pluginRepository.names()) void runPlugin(name, term)
 }
@@ -48,7 +48,7 @@ export const useHomeResults = () => {
   }, [term, atHome])
 
   useEffect(() => pluginRepository.subscribe((change, name) => {
-    if (change === 'removed') results().removeActionsFromExtension(name)
+    if (change === 'removed') results().removeActionsFromPlugin(name)
     else if (isHome()) void runPlugin(name, currentTerm())
   }), [])
 
@@ -62,7 +62,7 @@ export const useHomeResults = () => {
       timers.set(pluginName, setTimeout(() => {
         timers.delete(pluginName)
         if (!isHome()) return
-        results().removeActionsFromExtension(pluginName)
+        results().removeActionsFromPlugin(pluginName)
         void runPlugin(pluginName, currentTerm())
       }, REFRESH_THROTTLE_MS))
     }

@@ -30,7 +30,7 @@
 
 - 🔍 Search installed apps
 - 🌗 Light and Dark modes
-- 🚀 Extensible with the Extensions API
+- 🚀 Extensible with the Plugin API
 
 <p align="center">
     <img
@@ -68,10 +68,10 @@ desktop action, or `rokii --toggle`, in your desktop settings.
 If you are willing to contribute to the Rokii app,
 you should read the app developer docs [here](./app/README.md).
 
-### 🧩 Extensions
+### 🧩 Plugins
 
-To create an extension, read the [plugin API guide](./packages/api/README.md).
-The [official plugins](https://github.com/RokiiApp/extensions) are working examples.
+To create a plugin, read the [plugin API guide](./packages/api/README.md).
+The [official plugins](https://github.com/RokiiApp/plugins) are working examples.
 
 > Rokii was inspired by [Raycast](https://www.raycast.com/) and [Cerebro](https://www.cerebroapp.com/)
 

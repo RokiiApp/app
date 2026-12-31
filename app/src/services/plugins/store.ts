@@ -1,11 +1,11 @@
-/** The store: the index published by RokiiApp/extensions, and installing its bundles */
+/** The store: the index published by RokiiApp/plugins, and installing its bundles */
 import { join } from '@tauri-apps/api/path'
 import { mkdir, remove, writeFile } from '@tauri-apps/plugin-fs'
 import { fetch } from '@tauri-apps/plugin-http'
 import { isApiVersionSupported } from '@/common/apiVersion'
 import { PLUGINS_PATH } from '@/common/paths'
 import { clearSecrets } from '@/services/plugin-runtime/secretStore'
-import { useExtensionSettings } from '@/stores/ExtensionSettingsStore'
+import { usePluginSettings } from '@/stores/PluginSettingsStore'
 import { setInstallProgress, useInstallProgress } from '@/stores/InstallProgressStore'
 import { sha256, unpack } from './bundle'
 import { toPackageName, toPluginId } from './installed'
@@ -13,7 +13,7 @@ import { toPackageName, toPluginId } from './installed'
 export const PLUGIN_INDEX_URL = 'https://plugins.rokii.dev/index.json'
 
 /** Window event sent after an install, update or uninstall */
-export const PLUGINS_CHANGED_EVENT = 'extensions-changed'
+export const PLUGINS_CHANGED_EVENT = 'plugins-changed'
 
 export type StoreEntry = {
   id: string
@@ -127,7 +127,7 @@ export const uninstallPlugin = async (name: string) => {
 
   try {
     await remove(await pluginFolder(name), { recursive: true })
-    useExtensionSettings.getState().deleteAllFromExtension(toPluginId(name))
+    usePluginSettings.getState().deleteAllFromPlugin(toPluginId(name))
     await clearSecrets(toPluginId(name))
     console.log('Finished uninstalling', name)
   } catch (err) {

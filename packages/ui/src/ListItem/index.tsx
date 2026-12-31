@@ -7,7 +7,7 @@ export interface ListItemProps extends Omit<HTMLAttributes<HTMLElement>, 'title'
   icon?: ReactNode
   title?: ReactNode
   subtitle?: ReactNode
-  extension?: ReactNode
+  plugin?: ReactNode
   tagName?: 'div' | 'button'
 }
 
@@ -16,7 +16,7 @@ export const ListItem = ({
   icon,
   title,
   subtitle,
-  extension,
+  plugin,
   className,
   tagName = 'div',
   ...props
@@ -57,9 +57,9 @@ export const ListItem = ({
       )}
     </div>
 
-    {extension && (
-      <div aria-label="extension-name" className={styles.extension}>
-        {extension}
+    {plugin && (
+      <div aria-label="plugin-name" className={styles.plugin}>
+        {plugin}
       </div>
     )}
     </>

@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react'
 import { Checkbox } from '@/main/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/main/components/ui/select'
-import type { StoredSetting } from '@/stores/ExtensionSettingsStore'
+import type { StoredSetting } from '@/stores/PluginSettingsStore'
 
 export const fieldClassName = 'w-full h-10 text-base px-3 text-[var(--foreground-color)] bg-[var(--control-background)] rounded-md border border-[var(--control-border)] outline-none focus:ring-2 focus:ring-[var(--ring)]'
 

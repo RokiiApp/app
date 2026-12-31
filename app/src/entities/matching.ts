@@ -2,19 +2,19 @@
 type Matchable = {
   title: string
   keywords?: string[]
-  extension: string
+  plugin: string
   alwaysShow?: boolean
   fallback?: boolean
 }
 
-const matchesTerm = ({ title, keywords = [], extension, alwaysShow }: Matchable, term: string): boolean => {
+const matchesTerm = ({ title, keywords = [], plugin, alwaysShow }: Matchable, term: string): boolean => {
   if (!term || alwaysShow) return true
 
   const search = term.toLowerCase()
 
   return title.toLowerCase().includes(search)
-    || extension.toLowerCase().includes(search)
-    // Either the term is the start of a keyword ("ext" for "extension"),
+    || plugin.toLowerCase().includes(search)
+    // Either the term is the start of a keyword ("plu" for "plugin"),
     // or it is a keyword followed by arguments ("test 1" for "test")
     || keywords.map(keyword => keyword.toLowerCase())
       .some(keyword => keyword.startsWith(search) || search.startsWith(`${keyword} `))
