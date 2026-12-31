@@ -1,7 +1,6 @@
 packages:
   - 'app'
   - 'packages/*'
-  - 'plugins/*'
 
 
 overrides:

@@ -71,7 +71,7 @@ you should read the app developer docs [here](./app/README.md).
 ### 🧩 Extensions
 
 To create an extension, read the [plugin API guide](./packages/api/README.md).
-The [plugins in this repository](./plugins/) are working examples.
+The [official plugins](https://github.com/RokiiApp/extensions) are working examples.
 
 > Rokii was inspired by [Raycast](https://www.raycast.com/) and [Cerebro](https://www.cerebroapp.com/)
 

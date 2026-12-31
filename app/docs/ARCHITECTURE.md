@@ -64,7 +64,9 @@ A pnpm and Turborepo monorepo.
 | `packages/build` | `@rokii/build`: the `rokii-build` command which bundles plugins (Vite) |
 | `packages/ui` | `@rokii/ui`: search bar, result lists and other components |
 | `packages/utils` | `@rokii/utils`: small helpers (`search`, `memoize`) |
-| `plugins/*` | Plugins developed in this repository, such as `shell` |
+
+Plugins live in [RokiiApp/extensions](https://github.com/RokiiApp/extensions), and use the published
+packages.
 
 ```mermaid
 flowchart BT
@@ -72,13 +74,9 @@ flowchart BT
     ui["@rokii/ui"]
     build["@rokii/build"]
     app["app"]
-    plugins["plugins/*"]
 
     app --> api
     app --> ui
-    plugins --> api
-    plugins -.->|optional| ui
-    plugins -.->|build time| build
 ```
 
 ## Frontend
