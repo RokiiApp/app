@@ -1,11 +1,11 @@
 import { getPlugins } from './catalog'
-import { updatePackage } from './npm'
+import { updatePlugin } from './store'
 
 const UPDATE_INTERVAL_MS = 12 * 60 * 60 * 1000
 
 const updatePlugins = async () => {
   const outdated = (await getPlugins()).filter(plugin => plugin.updateAvailable)
-  await Promise.all(outdated.map(plugin => updatePackage(plugin.name)))
+  await Promise.all(outdated.map(plugin => updatePlugin(plugin.name)))
 
   console.log(outdated.length > 0 ? `${outdated.length} plugins have been updated` : 'All plugins are up to date')
 }

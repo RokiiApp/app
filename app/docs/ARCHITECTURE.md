@@ -36,7 +36,7 @@ flowchart LR
 
     os["Linux desktop<br/>.desktop files, keyring,<br/>tray, shell"]
     disk[("App data folder<br/>installed plugins")]
-    net["npm registry<br/>GitHub releases"]
+    net["plugin index<br/>GitHub releases"]
 
     user -->|hotkey, typing| web
     web <-->|Tauri IPC| rust
@@ -510,7 +510,7 @@ is no other registry.
 
 ```mermaid
 flowchart LR
-    npm["npm registry<br/>@rokii-plugins/*"]
+    store["Store<br/>index.json and GitHub releases"]
     page["Extensions page"]
     upd["Plugin updater"]
     dev["rokii-build dev<br/>(your source code)"]
@@ -518,8 +518,8 @@ flowchart LR
     watch["watcher"]
     repo["PluginRepository"]
 
-    npm --> page
-    npm --> upd
+    store --> page
+    store --> upd
     page -->|install, update, uninstall| folder
     upd -->|update| folder
     dev -->|copy| folder
@@ -535,7 +535,11 @@ package name does not match its folder, whose API version is not supported or
 whose manifest is invalid.
 
 A plugin with `"private": true` is shown as being developed and is not replaced
-by a published version.
+by a published version. `rokii-build dev` sets it on the copy it makes.
+
+The store is the index which [RokiiApp/extensions](https://github.com/RokiiApp/extensions) publishes
+when a plugin is released ([`store.ts`](../src/services/plugins/store.ts)). Rokii only extracts a
+bundle whose SHA-256 is the one of the index.
 
 ## Third-party notices
 

@@ -2,6 +2,7 @@ import { ListItem, ListLayout, ResultsList } from '@rokii/ui'
 import { useMemo, useState } from 'react'
 import { useHashLocation } from 'wouter/use-hash-location'
 import { API_VERSION } from '@rokii/api/manifest'
+import { useInstallProgress } from '@/stores/InstallProgressStore'
 import { toListItems } from './listItems'
 import { usePlugins } from './usePlugins'
 
@@ -9,7 +10,8 @@ export const ExtensionsPage = () => {
     const [, navigate] = useHashLocation()
     const [term, setTerm] = useState('')
     const plugins = usePlugins()
-    const items = useMemo(() => toListItems(plugins), [plugins])
+    const progress = useInstallProgress((state) => state.progress)
+    const items = useMemo(() => toListItems(plugins, progress), [plugins, progress])
 
     const search = term.trim().toLowerCase()
     const filteredItems = useMemo(() => !search ? items : items.filter(({ title, subtitle, group }) =>
@@ -76,7 +78,7 @@ export const ExtensionsPage = () => {
                             {extension && (
                                 <button
                                     type="button"
-                                    disabled={!extension.isSupported && !extension.isInstalled}
+                                    disabled={!!item.status || (!extension.isSupported && !extension.isInstalled)}
                                     className="w-full rounded-md border border-[var(--control-border)] bg-[var(--surface-muted)] px-3 py-2 text-sm font-medium text-[var(--foreground-color)] hover:bg-[var(--surface-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                                     onClick={item.run}
                                     title={
@@ -85,11 +87,11 @@ export const ExtensionsPage = () => {
                                             : undefined
                                     }
                                 >
-                                    {extension.updateAvailable
+                                    {item.status ?? (extension.updateAvailable
                                         ? 'Update'
                                         : extension.isInstalled
                                             ? 'Uninstall'
-                                            : 'Install'}
+                                            : 'Install')}
                                 </button>
                             )}
                         </div>
@@ -103,6 +105,7 @@ export const ExtensionsPage = () => {
                         isSelected={isSelected}
                         title={item.title}
                         subtitle={item.subtitle}
+                        extension={item.status}
                         className="text-left cursor-pointer"
                         onClick={item.run}
                     />

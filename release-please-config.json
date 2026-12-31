@@ -1,9 +1,11 @@
 {
+    "separate-pull-requests": true,
     "packages": {
         "app": {},
         "packages/ui": {},
         "packages/api": {
-            "bump-minor-pre-major": true
+            "bump-minor-pre-major": true,
+            "release-as": "0.10.0"
         },
         "packages/build": {},
         "packages/utils": {}

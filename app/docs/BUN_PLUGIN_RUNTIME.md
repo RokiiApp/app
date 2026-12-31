@@ -82,9 +82,9 @@ Plugins must always live in the appdata plugins folder:
 <appdata>/app.rokii.dev/plugins/<id>
 ```
 
-Every plugin is an npm package named `@rokii-plugins/<id>`. The id is unique, as
-npm only lets one package have that name, and a plugin whose `name` does not match
-its folder is not loaded. The folders are the list of installed plugins.
+Every plugin is a package named `@rokii-plugins/<id>`. The id is unique, as it
+is the name of its folder in RokiiApp/extensions, and a plugin whose `name` does
+not match its folder is not loaded. The folders are the list of installed plugins.
 
 The plugin build development package:
 

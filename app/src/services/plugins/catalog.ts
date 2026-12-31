@@ -1,9 +1,8 @@
-/** Every plugin Rokii knows about: published in npm, installed or being developed */
-import { fetch } from '@tauri-apps/plugin-http'
+/** Every plugin Rokii knows about: in the store, installed or being developed */
 import compareVersions from 'semver/functions/gt'
 import { isApiVersionSupported } from '@/common/apiVersion'
-import { NPM_API_BASE } from './npm'
-import { PLUGIN_SCOPE, readInstalledIds, readPackageJson, toPackageName } from './installed'
+import { readInstalledIds, readPackageJson, toPackageName } from './installed'
+import { fetchIndex } from './store'
 
 export type PluginInfo = {
   name: string
@@ -15,18 +14,6 @@ export type PluginInfo = {
   isInstalled: boolean
   installedVersion: string | null
   updateAvailable: boolean
-}
-
-/** Plugins to hide, e.g. republished under our scope. Must match the `name` of their package.json */
-const BLACKLIST: readonly string[] = []
-
-const SEARCH_URL = `${NPM_API_BASE}-/v1/search?text=rokii&scope:rokii-plugins&size=250`
-
-type SearchResponse = {
-  objects: {
-    package: { name: string, version: string, description: string }
-    score: { detail: { popularity: number } }
-  }[]
 }
 
 type PackageManifest = {
@@ -45,23 +32,8 @@ const getPublishedPlugins = async () => {
   if (!navigator.onLine) return []
 
   try {
-    const { objects }: SearchResponse = await fetch(SEARCH_URL).then(res => res.json())
-    const plugins = objects
-      .filter(({ package: pkg }) => pkg.name.startsWith(`${PLUGIN_SCOPE}/`))
-      .toSorted((a, b) => b.score.detail.popularity - a.score.detail.popularity)
-
-    return await Promise.all(plugins.map(async ({ package: { name, version, description } }) => {
-      const url = `${NPM_API_BASE}${encodeURIComponent(name)}/${encodeURIComponent(version)}`
-      const minimumApiVersion = await fetch(url)
-        .then(res => res.json())
-        .then(getMinimumApiVersion)
-        .catch(err => {
-          console.log(`Failed to read minimum API version for ${name}`, err)
-          return null
-        })
-
-      return { name, description, lastVersion: version, minimumApiVersion }
-    }))
+    return (await fetchIndex()).map(({ id, description, version, minimumApiVersion }) =>
+      ({ name: toPackageName(id), description, lastVersion: version, minimumApiVersion }))
   } catch (err) {
     console.log(err)
     return []
@@ -127,5 +99,5 @@ export const getPlugins = async (): Promise<PluginInfo[]> => {
     })
   }
 
-  return [...plugins.values()].filter(plugin => !BLACKLIST.includes(plugin.name))
+  return [...plugins.values()]
 }

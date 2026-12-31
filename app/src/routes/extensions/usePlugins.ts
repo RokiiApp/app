@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getPlugins, type PluginInfo } from '@/services/plugins/catalog'
-import { PLUGINS_CHANGED_EVENT } from '@/services/plugins/npm'
+import { PLUGINS_CHANGED_EVENT } from '@/services/plugins/store'
 import { pluginRepository } from '@/services/plugins/repository'
 
 export const usePlugins = () => {

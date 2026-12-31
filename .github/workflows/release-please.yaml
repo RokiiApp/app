@@ -103,6 +103,10 @@ jobs:
 
   publish-npm-packages:
     runs-on: ubuntu-latest
+    # npm trusted publishing: each package trusts this workflow, so there is no token
+    permissions:
+      contents: read
+      id-token: write
     needs: release-please
     # Only exec the publish action if a new release was created
     if:  needs.release-please.outputs.is_release == 'true'
@@ -119,5 +123,3 @@ jobs:
       
       - name: Publish packages to npm
         run: pnpm publish -r
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
