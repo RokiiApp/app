@@ -6,6 +6,8 @@
     "strict": true,
     "skipLibCheck": true,
     "rootDir": "./src",
+    "resolveJsonModule": true,
+    "module": "ESNext",
   },
   "include": [
     "src"

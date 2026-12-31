@@ -159,7 +159,7 @@ directly — no Bun worker is spawned just to inspect metadata.
 {
   "name": "@rokii-plugins/my-plugin",
   "rokii": {
-    "minimumApiVersion": "0.9.0",
+    "minimumApiVersion": "1.0.0",
     "icon": "./assets/icon.png",
     "worker": "./dist/worker.js",
     "apps": [
@@ -192,7 +192,7 @@ This can be disabled with the indexed: false (defaults to true).
 - App `title` defaults to the app ID.
 - No file or folder of a plugin can be a symlink.
 - The plugin folder name cannot be `Rokii`, `Apps` or `Extensions`.
-- `rokii.minimumApiVersion` must be at least 0.9.0 and not newer than Rokii.
+- `rokii.minimumApiVersion` must have the same major as the API version Rokii is built with, and not be newer than it.
 - At least one of `rokii.worker` or `rokii.apps` is required.
 - Every app declares the `path` of its bundle.
 - If `rokii.apps` is non-empty, all app IDs must be unique and not emtpy.

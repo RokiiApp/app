@@ -200,7 +200,7 @@ installed by the user, which are fully trusted.
   "name": "@rokii-plugins/my-plugin",
   "type": "module",
   "rokii": {
-    "minimumApiVersion": "0.9.0",
+    "minimumApiVersion": "1.0.0",
     "icon": "./assets/icon.png",
     "worker": "./dist/worker.js",
     "apps": [{ "id": "todos", "path": "./dist/todos.js", "title": "Todos" }],

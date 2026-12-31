@@ -1,10 +1,11 @@
 /** The `rokii` field of the package.json of a plugin */
+import packageJson from '@rokii/api/package.json' with { type: 'json' }
 import type { IconPath } from './shared/types'
 
 export type { IconPath }
 
 /** Version of the plugin API described by this package */
-export const API_VERSION = '0.10.0'
+export const API_VERSION: string = packageJson.version
 
 export type Setting<T = unknown> = {
   id: string

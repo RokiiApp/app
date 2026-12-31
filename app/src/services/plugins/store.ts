@@ -68,7 +68,7 @@ export const fetchIndex = async (): Promise<StoreEntry[]> => {
 const downloadBundle = async (name: string) => {
   const entry = (await fetchIndex()).find(({ id }) => toPackageName(id) === name)
   if (!entry) throw new Error(`${name} is not in the store`)
-  if (!isApiVersionSupported(entry.minimumApiVersion)) throw new Error(`${name} needs a newer Rokii`)
+  if (!isApiVersionSupported(entry.minimumApiVersion)) throw new Error(`${name} does not support this version of Rokii`)
 
   const bundle = await readWithProgress(await download(entry.url), percent =>
     setInstallProgress(name, { step: 'downloading', percent }))

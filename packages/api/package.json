@@ -17,7 +17,8 @@
     "./manifest": {
       "types": "./dist/manifest.d.ts",
       "import": "./dist/manifest.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "homepage": "https://api.rokii.dev/",
   "repository": {

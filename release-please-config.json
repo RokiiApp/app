@@ -3,10 +3,7 @@
     "packages": {
         "app": {},
         "packages/ui": {},
-        "packages/api": {
-            "bump-minor-pre-major": true,
-            "release-as": "0.10.0"
-        },
+        "packages/api": {},
         "packages/build": {},
         "packages/utils": {}
     }
