@@ -1,6 +1,6 @@
 {
     "app": "1.8.14",
-    "packages/ui": "2.0.15",
+    "packages/ui": "3.0.0",
     "packages/api": "0.8.2",
     "packages/build": "2.0.15",
     "packages/utils": "2.0.11"
