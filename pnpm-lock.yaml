@@ -318,6 +318,9 @@ importers:
       '@tauri-apps/cli':
         specifier: 2.13.1
         version: 2.13.1
+      '@types/bun':
+        specifier: 1.5.0
+        version: 1.5.0
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
@@ -1173,6 +1176,9 @@ packages:
     cpu: [arm64]
     os: [win32]
 
+  '@types/bun@1.5.0':
+    resolution: {integrity: sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ==}
+
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
@@ -1443,6 +1449,9 @@ packages:
     resolution: {integrity: sha512-t4ozzUM4hG9tl8A7aKwCVFmXBSbKDkYeduivsnuYQ50ZremInN4uYkxAq4AnwqLxOp03cC4cMf3Dl2VkCxOUEQ==}
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
+
+  bun-types@1.5.0:
+    resolution: {integrity: sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w==}
 
   cac@7.1.1:
     resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
@@ -3124,6 +3133,10 @@ snapshots:
   '@turbo/windows-arm64@2.11.17':
     optional: true
 
+  '@types/bun@1.5.0':
+    dependencies:
+      bun-types: 1.5.0
+
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -3312,6 +3325,11 @@ snapshots:
       electron-to-chromium: 1.5.516
       node-releases: 2.0.71
       update-browserslist-db: 1.4.1(browserslist@4.30.0)
+
+  bun-types@1.5.0:
+    dependencies:
+      '@types/node': 24.19.5
+      undici-types: 7.24.6
 
   cac@7.1.1: {}
 
