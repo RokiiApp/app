@@ -38,16 +38,24 @@ function copyPlugin(): void {
     force: true,
     filter: (source) => {
       const relative = path.relative(sourcePath, source)
-      return relative !== 'node_modules' &&
+      return relative !== 'package.json' &&
+        relative !== 'node_modules' &&
         !relative.startsWith('node_modules/') &&
         relative !== 'dist' &&
         !relative.startsWith('dist/')
     }
   })
+  writeManifest()
   const distSource = path.join(sourcePath, 'dist')
   if (fs.existsSync(distSource)) {
     fs.cpSync(distSource, path.join(pluginPath, 'dist'), { recursive: true, force: true })
   }
+}
+
+/** Rokii treats a private plugin as being developed, so it never updates over it */
+function writeManifest(): void {
+  const manifest = JSON.parse(fs.readFileSync(path.join(sourcePath, 'package.json'), 'utf8'))
+  fs.writeFileSync(path.join(pluginPath, 'package.json'), JSON.stringify({ ...manifest, private: true }, null, 2))
 }
 
 function cleanupAndExit(exitCode: number): void {

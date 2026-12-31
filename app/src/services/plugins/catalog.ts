@@ -82,7 +82,7 @@ const getInstalledPlugins = async () => {
       name: toPackageName(id),
       installedVersion: manifest?.version ?? '0.0.0',
       minimumApiVersion: manifest ? getMinimumApiVersion(manifest) : null,
-      // npm does not publish private packages: it was copied here to develop it
+      // Published plugins are not private: `rokii-build dev` marks the copies it makes
       isDebugging: manifest?.private === true
     }
   }))
