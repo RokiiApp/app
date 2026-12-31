@@ -3,5 +3,5 @@
     "packages/ui": "2.0.15",
     "packages/api": "0.8.2",
     "packages/build": "2.0.15",
-    "packages/utils": "2.0.11"
+    "packages/utils": "2.1.0"
 }
