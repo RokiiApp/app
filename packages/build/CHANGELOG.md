@@ -1,5 +1,26 @@
 # @rokii/build
 
+## [3.0.0](https://github.com/RokiiApp/app/compare/build-v2.0.15...build-v3.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* create new plugins runtime, refactor plugins API, add bun runtime
+
+### Features
+
+* **packages/build:** Update build code & adapt to new vite version ([1b48b66](https://github.com/RokiiApp/app/commit/1b48b660be602095d998053bf758165ffb9587ae))
+
+
+### Bug Fixes
+
+* force ci run ([8cb8e3d](https://github.com/RokiiApp/app/commit/8cb8e3dfb74d1790a41dfc534c128557b619f47c))
+
+
+### Miscellaneous Chores
+
+* create new plugins runtime, refactor plugins API, add bun runtime ([14542d7](https://github.com/RokiiApp/app/commit/14542d7fba6b0ad72f7c8b2dabf28721b3748f8d))
+
 ## [2.0.15](https://github.com/RokiiApp/app/compare/build-v2.0.14...build-v2.0.15) (2024-09-12)
 
 
