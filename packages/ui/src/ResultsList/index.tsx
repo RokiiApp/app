@@ -23,7 +23,7 @@ export const ResultsList = <T,>({
 }: ResultsListProps<T>) => {
   const { groupNames, visualItems, groupedItems } = useVisualItems(items, getItemGroup)
   const sidebarRef = useRef<HTMLElement>(null)
-  const { listRef, selectedIndex, setSelectedIndex } = useSelectedIndex({
+  const { listRef, selectedIndex } = useSelectedIndex({
     controlledSelectedIndex,
     visualItems,
     onSelect,
@@ -76,7 +76,6 @@ export const ResultsList = <T,>({
         visualIndex={visualIndex}
         isSelected={selectedIndex === visualIndex}
         itemContent={itemContent}
-        onMouseEnter={() => setSelectedIndex?.(visualIndex)}
       />
     )
   }

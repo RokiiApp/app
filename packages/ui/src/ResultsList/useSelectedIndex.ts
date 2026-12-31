@@ -99,5 +99,5 @@ export function useSelectedIndex<T>({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onAutocomplete, onSelect, selectedIndex, setSelectedIndex, visualItems])
 
-  return { listRef, selectedIndex, setSelectedIndex }
+  return { listRef, selectedIndex }
 }

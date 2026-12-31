@@ -6,18 +6,16 @@ type ResultRowProps<T> = {
   visualIndex: number
   isSelected: boolean
   itemContent: (item: T, index: number, isSelected: boolean) => React.ReactNode
-  onMouseEnter?: () => void
 }
 
 export function ResultRow<T>({
   entry,
   visualIndex,
   isSelected,
-  itemContent,
-  onMouseEnter
+  itemContent
 }: ResultRowProps<T>) {
   return (
-    <div onMouseEnter={onMouseEnter}>
+    <div>
       {itemContent(entry.item, visualIndex, isSelected)}
     </div>
   )
