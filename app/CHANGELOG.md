@@ -1,5 +1,37 @@
 # Changelog
 
+## [2.0.0](https://github.com/RokiiApp/app/compare/rokii-v1.8.14...rokii-v2.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* create new plugins runtime, refactor plugins API, add bun runtime
+* **api:** specify minimum sdk version for compatibility assurance
+* **api:** Refactor aPI package for better maintainability
+* prepare next gen API for extensions
+* prepare next gen API for extensions
+
+### Features
+
+* Add shell API ([710bcb6](https://github.com/RokiiApp/app/commit/710bcb6443b083f51744e6a3a2fb1bcd0e35b852))
+* Add toast API + add first toast to the version command ([3d692b7](https://github.com/RokiiApp/app/commit/3d692b7e5b37bfe2ab9ac6f4c898a6de860faef2))
+* **api:** Refactor aPI package for better maintainability ([5d6e123](https://github.com/RokiiApp/app/commit/5d6e1230e36e1b85d8ad05d01fc8bf52af9a5ea1))
+* **api:** specify minimum sdk version for compatibility assurance ([1bbe258](https://github.com/RokiiApp/app/commit/1bbe258803edb2fa87f4c17c36e63409ec0d9c86))
+* Copy version to clipboard on version enter ([526dc42](https://github.com/RokiiApp/app/commit/526dc42e5221ad714a5f81a4bdcb8a4bea287c22))
+* Recover sidebar in API for list items ([e6f15a4](https://github.com/RokiiApp/app/commit/e6f15a4f4b7a056ab6231e7e199ed899ecf47906))
+
+
+### Bug Fixes
+
+* force ci run ([8cb8e3d](https://github.com/RokiiApp/app/commit/8cb8e3dfb74d1790a41dfc534c128557b619f47c))
+
+
+### Miscellaneous Chores
+
+* create new plugins runtime, refactor plugins API, add bun runtime ([14542d7](https://github.com/RokiiApp/app/commit/14542d7fba6b0ad72f7c8b2dabf28721b3748f8d))
+* prepare next gen API for extensions ([6208087](https://github.com/RokiiApp/app/commit/6208087ffa2bea695afbefbea997f7a14feb2c9e))
+* prepare next gen API for extensions ([b0f14c5](https://github.com/RokiiApp/app/commit/b0f14c5b6519228452de3bb5050b794a89753095))
+
 ## [1.8.14](https://github.com/RokiiApp/app/compare/rokii-v1.8.13...rokii-v1.8.14) (2024-09-12)
 
 
