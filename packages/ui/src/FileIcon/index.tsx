@@ -3,7 +3,6 @@ import getFileIcon from './getFileIcon'
 
 /**
  * Render icon for provided path.
- * It will render the same icon, that you see in Finder
  *
  */
 const FileIconComponent = ({ className, path }: { className?: string, path: string }) => {

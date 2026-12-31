@@ -24,7 +24,7 @@ const vimKeyCodes: Record<string, string> = {
 }
 
 const isVimMode = (event: React.KeyboardEvent<HTMLDivElement>) => (key: string) => (
-  vimKeyCodes[key] === event.code && (event.metaKey || event.ctrlKey)
+  vimKeyCodes[key] === event.code && event.ctrlKey
 )
 
 /**

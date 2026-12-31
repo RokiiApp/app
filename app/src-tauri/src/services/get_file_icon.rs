@@ -4,16 +4,6 @@ fn data_uri(bytes: &[u8], mime_type: &str) -> String {
     format!("data:{mime_type};base64,{}", STANDARD.encode(bytes))
 }
 
-#[cfg(target_os = "windows")]
-#[tauri::command(async)]
-pub async fn get_file_icon(file_path: String) -> String {
-    match systemicons::get_icon(&file_path, 256) {
-        Ok(bytes) => data_uri(&bytes, "image/png"),
-        Err(_) => String::new(),
-    }
-}
-
-#[cfg(target_os = "linux")]
 #[tauri::command(async)]
 pub async fn get_file_icon(file_path: String) -> String {
     use std::{env, fs, path::{Path, PathBuf}};

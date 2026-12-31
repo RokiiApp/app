@@ -4,10 +4,11 @@ import { Menu, MenuItem } from '@tauri-apps/api/menu'
 import { TrayIcon } from '@tauri-apps/api/tray'
 import { exit } from '@tauri-apps/plugin-process'
 import { open } from '@tauri-apps/plugin-shell'
+import { WindowManager } from './WindowManager'
 
 const createMenu = async (developerMode: boolean) => Menu.new({
   items: await Promise.all([
-    { text: 'Toggle', action: () => void invoke('toggle_window_visibility') },
+    { text: 'Toggle', action: () => void WindowManager.toggle() },
     { text: 'About', action: () => void open('https://github.com/RokiiApp') },
     ...developerMode ? [{ text: 'Open DevTools', action: () => void invoke('open_devtools') }] : [],
     { text: `Version: ${await getVersion()}` },

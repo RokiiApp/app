@@ -8,7 +8,7 @@ const isASCII = (str: string) => /^[\p{ASCII}]+$/u.test(str)
 const getHotkey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (!event.ctrlKey && !event.altKey && !event.metaKey) {
         // Do not allow to set global shorcut without modifier keys
-        // At least one of alt, cmd or ctrl is required
+        // At least one of alt, super or ctrl is required
         return
     }
 
@@ -27,7 +27,7 @@ const getHotkey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.ctrlKey) keys.push('Control')
     if (event.altKey) keys.push('Alt')
     if (event.shiftKey) keys.push('Shift')
-    if (event.metaKey) keys.push('Command')
+    if (event.metaKey) keys.push('Super')
 
     keys.push(key === ' ' ? 'Space' : key)
 

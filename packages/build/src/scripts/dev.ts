@@ -39,9 +39,9 @@ function copyPlugin(): void {
     filter: (source) => {
       const relative = path.relative(sourcePath, source)
       return relative !== 'node_modules' &&
-        !relative.startsWith(`node_modules${path.sep}`) &&
+        !relative.startsWith('node_modules/') &&
         relative !== 'dist' &&
-        !relative.startsWith(`dist${path.sep}`)
+        !relative.startsWith('dist/')
     }
   })
   const distSource = path.join(sourcePath, 'dist')
@@ -71,7 +71,7 @@ const scheduleCopy = () => {
 }
 fs.watch(sourcePath, { recursive: true }, (_event, file) => {
   // These are never copied
-  if (file && /^(node_modules|\.git|\.turbo)([\\/]|$)/.test(file)) return
+  if (file && /^(node_modules|\.git|\.turbo)(\/|$)/.test(file)) return
   scheduleCopy()
 })
 
@@ -79,7 +79,6 @@ fs.watch(sourcePath, { recursive: true }, (_event, file) => {
 process.on('SIGHUP', () => cleanupAndExit(0))
 process.on('SIGINT', () => cleanupAndExit(0))
 process.on('SIGTERM', () => cleanupAndExit(0))
-process.on('SIGBREAK', () => cleanupAndExit(0))
 
 console.log('✅ Starting bundler...')
 

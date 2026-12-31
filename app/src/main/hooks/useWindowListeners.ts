@@ -4,10 +4,20 @@ import { useEffect } from 'react'
 import { WindowManager } from '@/services/WindowManager'
 import { useRokiiSettings } from '@/stores/rokii-settings'
 
+// Dragging the window takes its focus, which must not hide it
+let isDragging = false
+
+const onMouseDown = (event: MouseEvent) => {
+    isDragging = event.button === 0 && (event.target as Element).hasAttribute('data-tauri-drag-region')
+}
+
+// The drag swallows the `mouseup`: it is over once the mouse moves with no button pressed
+const onMouseMove = (event: MouseEvent) => {
+    if (event.buttons === 0) isDragging = false
+}
+
 const onBlur = () => {
-    // Linux desktop environments can emit a blur immediately while the
-    // transparent, undecorated window is being initialized.
-    if (/Linux/i.test(navigator.userAgent) || /Linux/i.test(navigator.platform)) return
+    if (isDragging) return
 
     const { hideOnBlur, cleanOnHide } = useRokiiSettings.getState()
     if (!hideOnBlur.value) return
@@ -24,12 +34,19 @@ export const useWindowListeners = () => {
     useEffect(() => {
         const unlistenBlur = listen(TauriEvent.WINDOW_BLUR, onBlur)
         const unlistenFocus = listen(TauriEvent.WINDOW_FOCUS, () => focusSearchBar())
+        const unlistenTrayClick = listen('tray-click', () => void WindowManager.toggle())
         window.addEventListener('contextmenu', preventContextMenu)
+        // Capture: Tauri stops the event when it starts a drag
+        window.addEventListener('mousedown', onMouseDown, true)
+        window.addEventListener('mousemove', onMouseMove)
 
         return () => {
             void unlistenBlur.then(unlisten => unlisten())
             void unlistenFocus.then(unlisten => unlisten())
+            void unlistenTrayClick.then(unlisten => unlisten())
             window.removeEventListener('contextmenu', preventContextMenu)
+            window.removeEventListener('mousedown', onMouseDown, true)
+            window.removeEventListener('mousemove', onMouseMove)
         }
     }, [])
 

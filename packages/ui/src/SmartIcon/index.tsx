@@ -16,8 +16,8 @@ const isFontAwesome = (path: string) => path.match(/^fa-(.+)$/)
 /**
  * This component renders:
  *   – if `options.path` is an image this image will be rendered. Supported formats are:
- *     png, jpg, svg and icns
- *   - otherwise it will render icon for provided path, that you can see in Finder
+ *     png, jpg, svg and ico
+ *   - otherwise it will render the system icon for the provided path
  */
 const SmartIconComponent = ({ className, path }: { className?: string, path: string }) => {
   const fontAwesomeMatches = isFontAwesome(path)

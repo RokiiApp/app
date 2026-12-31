@@ -1,6 +1,3 @@
-// Prevents additional console window on Windows in release, DO NOT REMOVE!!
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
 mod services;
 mod toggle_window_visibility;
 mod linux_session;
@@ -8,13 +5,12 @@ mod plugin_runtime;
 mod secrets;
 mod stt;
 
-use tauri_plugin_autostart::MacosLauncher;
-
 use crate::services::get_installed_apps::get_installed_apps;
 use crate::services::get_file_icon::get_file_icon;
 use crate::services::open_app_by_id::open_app_by_id;
 use crate::services::open_devtools::open_devtools;
 
+use tauri::tray::{MouseButton, TrayIconEvent};
 use tauri::{generate_handler, Emitter, Manager};
 use toggle_window_visibility::toggle_window_visibility;
 use linux_session::get_linux_session_type;
@@ -53,6 +49,13 @@ fn main() {
             }
             Ok(())
         })
+        // A right click opens the menu of the tray icon, which the desktop handles.
+        // The frontend toggles the window, as it also clears the input
+        .on_tray_icon_event(|app, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, .. } = event {
+                let _ = app.emit_to("main", "tray-click", ());
+            }
+        })
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_http::init())
@@ -74,10 +77,7 @@ fn main() {
                 }
             }
         }))
-        .plugin(tauri_plugin_autostart::init(
-            MacosLauncher::LaunchAgent,
-            Some(vec![""]),
-        ))
+        .plugin(tauri_plugin_autostart::Builder::new().build())
         .invoke_handler(generate_handler![
             toggle_window_visibility,
             get_linux_session_type,

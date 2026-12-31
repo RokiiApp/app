@@ -191,8 +191,7 @@ The settings page stores it encrypted, and your worker reads it with
 Each plugin only sees its own secrets, and they are removed when it is
 uninstalled. Apps cannot read them: give your apps `methods` which use a secret,
 without returning it. This protects secrets on disk, not against other plugins
-installed by the user, which are fully trusted. On Windows, the secrets of a plugin
-must fit in 2560 bytes.
+installed by the user, which are fully trusted.
 
 ## Manifest
 

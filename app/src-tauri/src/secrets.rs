@@ -4,8 +4,6 @@
 //! of workers are answered in Rust, without going through the webview. This keeps
 //! plugins apart in the API, but a hostile plugin runs as the user and can read the
 //! keyring too.
-//!
-//! Windows limits an entry to 2560 bytes, so that is all a plugin can keep there.
 
 use keyring::{Entry, Error};
 use serde_json::{json, Map, Value};

@@ -23,7 +23,7 @@ export const KeyboardNavItem: FC<KeyboardNavItemProps> = ({ tagName, ...props })
       props.onKeyDown(event)
     }
 
-    const vimO = event.code === 'KeyO' && (event.metaKey || event.ctrlKey)
+    const vimO = event.code === 'KeyO' && event.ctrlKey
 
     if (!event.defaultPrevented && (event.key === 'Enter' || vimO)) {
       onSelect(event)
