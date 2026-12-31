@@ -1,5 +1,12 @@
 # @rokii/utils
 
+## [2.1.0](https://github.com/RokiiApp/app/compare/utils-v2.0.11...utils-v2.1.0) (2026-12-31)
+
+
+### Features
+
+* Add shell API ([710bcb6](https://github.com/RokiiApp/app/commit/710bcb6443b083f51744e6a3a2fb1bcd0e35b852))
+
 ## [2.0.11](https://github.com/RokiiApp/app/compare/utils-v2.0.10...utils-v2.0.11) (2024-09-12)
 
 

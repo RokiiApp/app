@@ -2,7 +2,7 @@
   "name": "rokii",
   "description": "Productivity booster for Linux",
   "private": true,
-  "version": "1.8.14",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "bun:download": "node scripts/download-bun.mjs",

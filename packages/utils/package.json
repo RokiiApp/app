@@ -1,6 +1,6 @@
 {
   "name": "@rokii/utils",
-  "version": "2.0.11",
+  "version": "2.1.0",
   "description": "Toolkit for developing Rokii plugins",
   "author": "David Jiménez <dubisdev@gmail.com> (https://dubis.dev)",
   "main": "dist/index.js",
