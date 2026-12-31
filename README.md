@@ -1,9 +1,9 @@
 <p align="center">
   <a href="https://github.com/RokiiApp">
     <img
-        width="128px"
+        width="200px"
         alt="Rokii logo"
-        src="https://raw.githubusercontent.com/RokiiApp/developers/main/assets/icon.svg"
+        src="./rokii_logo.png"
     />
   </a>
 </p>
