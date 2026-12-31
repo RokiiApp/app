@@ -1,5 +1,23 @@
 # @rokii/ui
 
+## [3.0.0](https://github.com/RokiiApp/app/compare/ui-v2.0.15...ui-v3.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* create new plugins runtime, refactor plugins API, add bun runtime
+* prepare next gen API for extensions
+
+### Features
+
+* Recover sidebar in API for list items ([e6f15a4](https://github.com/RokiiApp/app/commit/e6f15a4f4b7a056ab6231e7e199ed899ecf47906))
+
+
+### Miscellaneous Chores
+
+* create new plugins runtime, refactor plugins API, add bun runtime ([14542d7](https://github.com/RokiiApp/app/commit/14542d7fba6b0ad72f7c8b2dabf28721b3748f8d))
+* prepare next gen API for extensions ([b0f14c5](https://github.com/RokiiApp/app/commit/b0f14c5b6519228452de3bb5050b794a89753095))
+
 ## [2.0.15](https://github.com/RokiiApp/app/compare/ui-v2.0.14...ui-v2.0.15) (2024-09-12)
 
 
